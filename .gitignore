@@ -1,0 +1,77 @@
+# ============================================================
+#  JARVIS — .gitignore
+#  Everything listed here is NEVER committed to Git
+# ============================================================
+
+# --------------------------
+# Secrets & Credentials
+# --------------------------
+.env
+token.json
+logs/daily_digest_state.json
+credentials.json
+*.secret
+*.key
+*_secret*
+*_credentials*
+client_secret*.json
+
+# --------------------------
+# Python
+# --------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+ENV/
+env/
+.Python
+
+# --------------------------
+# Data (may contain personal info)
+# --------------------------
+data/raw/
+logs/
+*.log
+
+# Local Word reports and resume examples may contain personal information.
+*.docx
+
+# --------------------------
+# Testing & Coverage
+# --------------------------
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --------------------------
+# IDE & OS
+# --------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+Thumbs.db
+
+# --------------------------
+# Jupyter (if used later)
+# --------------------------
+.ipynb_checkpoints/
+*.ipynb
+
+# --------------------------
+# Distribution / Packaging
+# --------------------------
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
