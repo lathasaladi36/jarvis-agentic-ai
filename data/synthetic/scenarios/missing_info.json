@@ -1,0 +1,172 @@
+[
+  {
+    "assignment_id": "CS301-A01",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Design a Deterministic Finite Automaton (DFA)",
+    "description": "Construct a DFA that accepts all binary strings divisible by 3. Draw the state diagram and provide the formal 5-tuple definition.",
+    "due_date": "2026-10-30",
+    "estimated_hours": null,
+    "priority": 5,
+    "submission_status": "submitted",
+    "weight": 15,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A02",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "NFA to DFA Conversion",
+    "description": "Convert the given Non-deterministic Finite Automaton to an equivalent DFA using the subset construction algorithm.",
+    "due_date": "2026-11-06",
+    "estimated_hours": 2.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": null,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A03",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Context-Free Grammar Design",
+    "description": "",
+    "due_date": "2026-11-15",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A04",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Pushdown Automaton Construction",
+    "description": "Construct a Pushdown Automaton (PDA) that recognises the language of balanced parentheses.",
+    "due_date": "",
+    "estimated_hours": 4.0,
+    "priority": 5,
+    "submission_status": "in_progress",
+    "weight": 20,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A05",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "",
+    "description": "Design a Turing Machine that computes the function f(n) = n+1 for a unary encoded input n.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "in_progress",
+    "weight": 20,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A06",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Chomsky Normal Form Conversion",
+    "description": "Convert the given context-free grammar to Chomsky Normal Form (CNF). Show all steps including elimination of unit productions and ε-productions.",
+    "due_date": "2026-11-22",
+    "estimated_hours": 3.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A07",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Pumping Lemma Application",
+    "description": "Use the Pumping Lemma to prove that the language L = {a^n b^n c^n | n ≥ 1} is not context-free.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 2.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A08",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Decidability and Complexity Essay",
+    "description": "Write a 1500-word essay comparing decidable and undecidable problems. Include examples of problems in P, NP, and NP-complete classes.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 4.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 0,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A01",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Merge Sort Implementation & Analysis",
+    "description": "Implement merge sort in Python. Analyse its time and space complexity and compare empirically with insertion sort on arrays of size 100, 1000, 10000.",
+    "due_date": "2026-11-12",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A02",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Binary Search Tree Operations",
+    "description": "Implement a Binary Search Tree with insert, delete, search, and in-order traversal. Include unit tests for all operations.",
+    "due_date": "2026-10-30",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  }
+]

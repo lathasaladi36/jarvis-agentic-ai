@@ -2,7 +2,9 @@ import base64
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from jarvis.adapters.gmail_adapter import GmailAdapter
@@ -70,6 +72,7 @@ class TestGmailInboxParsing(unittest.TestCase):
         now = datetime(2026, 10, 14, 12, tzinfo=timezone.utc)
         message = {"id": "msg1", "internalDate": str(int((now - timedelta(minutes=10)).timestamp() * 1000)), "payload": {"headers": [], "body": {}}}
         adapter = GmailAdapter()
+        adapter._config = SimpleNamespace(GMAIL_AUTH_MODE="oauth")
         with patch.object(adapter, "_check_availability", return_value=None), patch.object(
             adapter,
             "_api_get",
@@ -85,6 +88,80 @@ class TestGmailInboxParsing(unittest.TestCase):
         data = base64.urlsafe_b64encode(html.encode()).decode().rstrip("=")
         text = GmailAdapter._extract_body({"mimeType": "text/html", "body": {"data": data}})
         self.assertEqual(text, "Alert details")
+
+
+class TestGmailImapSmtpMode(unittest.TestCase):
+    def setUp(self):
+        self.settings = SimpleNamespace(
+            GMAIL_AUTH_MODE="imap_smtp",
+            GMAIL_ADDRESS="jarvis@example.test",
+            GMAIL_IMAP_PASSWORD="test-app-password",
+            GMAIL_IMAP_HOST="imap.gmail.com",
+            GMAIL_SMTP_HOST="smtp.gmail.com",
+            GMAIL_SUMMARY_RECIPIENT="owner@example.test",
+            is_gmail_configured=True,
+        )
+        self.adapter = GmailAdapter(settings=self.settings)
+
+    def test_imap_reads_and_applies_exact_window_without_live_connection(self):
+        msg = EmailMessage()
+        msg["From"] = "Adzuna <jobs@example.test>"
+        msg["Subject"] = "Python role alert"
+        msg["Date"] = "Mon, 19 Oct 2026 14:00:00 +0000"
+        msg.set_content("New Python internship.")
+
+        class FakeMailbox:
+            def login(self, *_args):
+                pass
+
+            def select(self, *_args, **_kwargs):
+                return "OK", [b"1"]
+
+            def search(self, *_args):
+                return "OK", [b"1"]
+
+            def fetch(self, *_args):
+                return "OK", [(b"1 (RFC822)", msg.as_bytes())]
+
+            def logout(self):
+                pass
+
+        with patch("jarvis.adapters.gmail_adapter.imaplib.IMAP4_SSL", return_value=FakeMailbox()):
+            result = self.adapter.list_inbox_messages(
+                datetime(2026, 10, 19, 13, tzinfo=timezone.utc),
+                datetime(2026, 10, 19, 15, tzinfo=timezone.utc),
+            )
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["messages"][0]["subject"], "Python role alert")
+        self.assertEqual(result["messages"][0]["body"].strip(), "New Python internship.")
+
+    def test_smtp_sends_digest_using_configured_account(self):
+        class FakeSMTP:
+            def __init__(self):
+                self.sent = None
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                pass
+
+            def login(self, username, password):
+                self.credentials = (username, password)
+
+            def send_message(self, message):
+                self.sent = message
+
+        smtp = FakeSMTP()
+        with patch("jarvis.adapters.gmail_adapter.smtplib.SMTP_SSL", return_value=smtp):
+            result = self.adapter.send_summary("Daily summary", "Hello")
+        self.assertEqual(result["status"], "sent")
+        self.assertEqual(smtp.credentials, ("jarvis@example.test", "test-app-password"))
+        self.assertIn("jarvis@example.test", smtp.sent["From"])
+
+    def test_draft_tools_report_unsupported_in_imap_smtp_mode(self):
+        self.assertEqual(self.adapter.list_drafts()["status"], "unsupported")
+        self.assertEqual(self.adapter.draft_email("a@example.test", "s", "b")["status"], "unsupported")
 
 
 class TestDailyDigestService(unittest.TestCase):

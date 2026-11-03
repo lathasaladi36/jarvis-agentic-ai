@@ -1,0 +1,93 @@
+{
+  "university": "University of North Texas / College of Engineering",
+  "grading_policies": {
+    "CS301": {
+      "course_name": "Theory of Computation",
+      "lecturer": "Dr. Elena Marchetti",
+      "email": "elena.marchetti@university.edu",
+      "weights": {
+        "final_exam": 0.40,
+        "midterm_exam": 0.25,
+        "assignments": 0.25,
+        "quizzes": 0.10
+      },
+      "late_policy": "10% deduction per 24 hours late. Maximum 48 hours late allowed.",
+      "medical_policy": "Full 48-hour extension granted with medical documentation submitted within 3 days."
+    },
+    "CS302": {
+      "course_name": "Algorithms & Data Structures",
+      "lecturer": "Prof. James Okafor",
+      "email": "james.okafor@university.edu",
+      "weights": {
+        "final_project": 0.35,
+        "midterm_exam": 0.30,
+        "problem_sets": 0.25,
+        "labs": 0.10
+      },
+      "late_policy": "No unexcused late submissions accepted for programming assignments.",
+      "medical_policy": "Extension granted upon written request and advisor / health center notice."
+    },
+    "CS303": {
+      "course_name": "Operating Systems",
+      "lecturer": "Dr. Priya Nair",
+      "email": "priya.nair@university.edu",
+      "weights": {
+        "final_exam": 0.35,
+        "kernel_project": 0.35,
+        "midterm_exam": 0.20,
+        "homework": 0.10
+      },
+      "late_policy": "5% penalty per day up to 3 days.",
+      "medical_policy": "Emergency extensions granted upon notification prior to the official deadline."
+    },
+    "CS304": {
+      "course_name": "Software Engineering",
+      "lecturer": "Dr. Liam Chen",
+      "email": "liam.chen@university.edu",
+      "weights": {
+        "capstone_project": 0.45,
+        "sprint_milestones": 0.30,
+        "design_reports": 0.15,
+        "peer_reviews": 0.10
+      },
+      "late_policy": "Milestone deliverables must be submitted on time to protect agile sprint dependencies.",
+      "medical_policy": "Team milestone extensions granted with 48 hours advance or emergency notice."
+    },
+    "CS305": {
+      "course_name": "Database Systems",
+      "lecturer": "Prof. Sara Kowalski",
+      "email": "sara.kowalski@university.edu",
+      "weights": {
+        "final_exam": 0.30,
+        "sql_project": 0.30,
+        "midterm_exam": 0.25,
+        "practice_sets": 0.15
+      },
+      "late_policy": "10% deduction per day, maximum 2 days.",
+      "medical_policy": "Standard university medical extensions accepted."
+    }
+  },
+  "visa_regulations": {
+    "f1_opt": {
+      "type": "F-1 Post-Completion OPT",
+      "duration_months": 12,
+      "requires_immediate_h1b": false,
+      "employer_cost": 0,
+      "summary": "12 months of direct work authorization for all F-1 international graduates."
+    },
+    "stem_opt_extension": {
+      "type": "STEM OPT 24-Month Extension",
+      "duration_months": 24,
+      "qualifying_degrees": ["Computer Science", "Software Engineering", "Artificial Intelligence", "Data Science"],
+      "requires_e_verify": true,
+      "requires_immediate_h1b": false,
+      "summary": "24 additional months of work authorization (total 36 months / 3 full years) for STEM degree holders."
+    },
+    "h1b_lottery": {
+      "type": "H-1B Specialty Occupation Visa",
+      "requires_employer_sponsorship": true,
+      "cap_season": "March Annual Registration",
+      "summary": "Employer-sponsored work visa with multiple lottery attempts available during the 3-year STEM OPT window."
+    }
+  }
+}

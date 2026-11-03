@@ -1,0 +1,86 @@
+[
+  {
+    "alert_id": "ADZ-882194",
+    "employer": "ComTec Solutions",
+    "job_title": "Software Engineer",
+    "location": "Dallas, TX / Remote",
+    "email_subject": "Adzuna Job Alert: ComTec Solutions is looking for a Software Engineer",
+    "received_date": "2026-11-02",
+    "apply_link": "https://www.adzuna.com/land/ad/882194",
+    "recruiter_email": "careers@comtecsolutions.com",
+    "description": "ComTec Solutions is looking for a Software Engineer in Dallas, TX. We deliver end-to-end technology solutions and enterprise integrations. Responsibilities: Design and deploy custom software applications, database procedures, and cloud APIs. Qualifications: BS/MS in Computer Science or related STEM field, hands-on experience in Python, C#, or SQL. Must have valid US work authorization. Competitive benefits package and flexible hybrid schedule.",
+    "visa_notes": "Unspecified sponsorship; standard STEM OPT 3-year pre-authorization applies."
+  },
+  {
+    "alert_id": "ADZ-773412",
+    "employer": "Dallas Cloud Innovations",
+    "job_title": "Python & AI Software Engineer Intern",
+    "location": "Dallas, TX",
+    "email_subject": "Adzuna Job Alert: Python & AI Software Engineer Intern at Dallas Cloud Innovations",
+    "received_date": "2026-11-02",
+    "apply_link": "https://www.adzuna.com/land/ad/773412",
+    "recruiter_email": "careers@dallascloudinnovations.com",
+    "description": "Dallas Cloud Innovations is seeking entry-level candidates and graduate interns skilled in Python, SQL, and Machine Learning. Must have valid US work authorization. Competitive stipend, high-impact mentorship, and potential for full-time conversion.",
+    "visa_notes": "Unspecified sponsorship; ideal for F-1 OPT 36-month STEM extension."
+  },
+  {
+    "alert_id": "ADZ-559201",
+    "employer": "Lockheed Martin",
+    "job_title": "Embedded Software Engineer",
+    "location": "Fort Worth, TX",
+    "email_subject": "Adzuna Job Alert: Lockheed Martin is looking for an Embedded Software Engineer",
+    "received_date": "2026-11-01",
+    "apply_link": "https://www.adzuna.com/land/ad/559201",
+    "recruiter_email": "defense.careers@lockheedmartin.com",
+    "description": "Lockheed Martin is hiring an Embedded Software Engineer in Fort Worth, TX. Develop aerospace flight control firmware. Requirements: BS in Computer Engineering or Computer Science. Due to federal defense contracts, candidate must be a US Citizen and possess or be eligible for an active DoD Secret Security Clearance. No visa sponsorship provided.",
+    "visa_notes": "Disqualified for F-1 visa holders due to mandatory US citizenship and security clearance."
+  },
+  {
+    "alert_id": "ADZ-994105",
+    "employer": "Toyota Connected",
+    "job_title": "Cloud Platform Engineer",
+    "location": "Plano, TX",
+    "email_subject": "Adzuna Job Alert: Toyota Connected is looking for a Cloud Platform Engineer",
+    "received_date": "2026-10-31",
+    "apply_link": "https://www.adzuna.com/land/ad/994105",
+    "recruiter_email": "talent@toyotaconnected.com",
+    "description": "Toyota Connected is hiring a Cloud Platform Engineer in Plano, TX. Build next-generation connected vehicle software platforms using Python, Go, and AWS. We embrace global talent and welcome F-1 OPT candidates; H-1B visa sponsorship is available for qualifying technical candidates.",
+    "visa_notes": "Visa-friendly role with explicit F-1 OPT and H-1B sponsorship support."
+  },
+  {
+    "alert_id": "ADZ-441890",
+    "employer": "Charles Schwab",
+    "job_title": "Data Engineer - Graduate Program",
+    "location": "Westlake, TX",
+    "email_subject": "Adzuna Job Alert: Charles Schwab is looking for a Data Engineer",
+    "received_date": "2026-10-30",
+    "apply_link": "https://www.adzuna.com/land/ad/441890",
+    "recruiter_email": "universityrecruiting@schwab.com",
+    "description": "Charles Schwab is seeking recent graduates for the Data Engineering Accelerator in Westlake, TX. Build scalable data pipelines using Python, Spark, and SQL. Candidates must be authorized to work in the US without requiring immediate sponsorship.",
+    "visa_notes": "Sponsorship unspecified for OPT; STEM extension pre-authorization applies."
+  },
+  {
+    "alert_id": "ADZ-612089",
+    "employer": "Genesis10",
+    "job_title": "Full Stack Java Developer",
+    "location": "Dallas, TX / Hybrid",
+    "email_subject": "Adzuna Job Alert: Genesis10 are looking for a Full Stack Java Developer",
+    "received_date": "2026-11-03",
+    "apply_link": "https://www.adzuna.com/land/ad/612089",
+    "recruiter_email": "careers@genesis10.com",
+    "description": "Genesis10 is seeking a Full Stack Java Developer in Dallas, TX. Develop enterprise Java/Spring Boot microservices, Angular frontends, and cloud APIs. Requirements: Bachelor or Master degree in Computer Science, Software Engineering, or related STEM field. Proficient in Java, Spring, RESTful web services, and SQL. Candidates must have valid US work authorization. Work authorization sponsorship is not currently specified.",
+    "visa_notes": "Unspecified sponsorship; standard STEM OPT 3-year pre-authorization applies."
+  },
+  {
+    "alert_id": "ADZ-591244",
+    "employer": "L3Harris Technologies",
+    "job_title": "Lead, Software Engineering",
+    "location": "Dallas, TX",
+    "email_subject": "Adzuna Alert: L3Harris Technologies are looking for a Lead, Software Engineering",
+    "received_date": "2026-11-03",
+    "apply_link": "https://www.adzuna.com/land/ad/591244",
+    "recruiter_email": "careers@l3harris.com",
+    "description": "L3Harris Technologies is looking for a Lead, Software Engineering in Dallas, TX. Lead mission-critical defense communications software projects. Candidates must be a US Citizen and possess or be able to obtain an active Secret Security Clearance. Due to government defense regulations, visa sponsorship cannot be provided.",
+    "visa_notes": "Disqualified for international students due to mandatory US citizenship and security clearance."
+  }
+]

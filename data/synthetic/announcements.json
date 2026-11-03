@@ -1,0 +1,57 @@
+[
+  {
+    "announcement_id": "ANN001",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "type": "deadline_change",
+    "title": "Extension granted — Turing Machine assignment",
+    "body": "Due to the bank holiday, the Turing Machine Simulation assignment deadline has been extended by 3 days. New deadline: see updated due date.",
+    "posted_at": "2026-10-28T17:00:24.250617",
+    "affects_assignment": "CS301-A05",
+    "new_due_date": "2026-11-07"
+  },
+  {
+    "announcement_id": "ANN002",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "type": "exam_notice",
+    "title": "Mid-term exam — Week 8",
+    "body": "A mid-term exam covering Weeks 1-7 will be held in Week 8. Topics include sorting algorithms, BSTs, and graph traversal. Past papers available on the portal.",
+    "posted_at": "2026-10-28T17:00:24.250623",
+    "affects_assignment": null,
+    "new_due_date": null
+  },
+  {
+    "announcement_id": "ANN003",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "type": "new_assignment",
+    "title": "New: Group project teams announced",
+    "body": "Group project teams have been assigned. Please check the portal for your team. The Phase 1 architecture document is due in 2 weeks.",
+    "posted_at": "2026-10-28T17:00:24.250624",
+    "affects_assignment": "CS304-A07",
+    "new_due_date": null
+  },
+  {
+    "announcement_id": "ANN004",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "type": "general",
+    "title": "Lab sessions moved to Room B204",
+    "body": "All OS lab sessions will be held in Room B204 until further notice. The schedule remains unchanged.",
+    "posted_at": "2026-10-28T17:00:24.250625",
+    "affects_assignment": null,
+    "new_due_date": null
+  },
+  {
+    "announcement_id": "ANN005",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "type": "general",
+    "title": "Reminder: SQL Practice Set due this week",
+    "body": "Just a reminder that the SQL Query Practice Set is due at the end of this week. Office hours are extended to Thursday 4-6pm for questions.",
+    "posted_at": "2026-10-28T17:00:24.250626",
+    "affects_assignment": "CS305-A01",
+    "new_due_date": null
+  }
+]

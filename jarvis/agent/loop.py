@@ -45,10 +45,11 @@ from jarvis.agent.academic_verifier import AcademicVerifier
 from jarvis.logging.action_log import ActionLog
 
 # Import all tool modules so their @register decorators fire
-import jarvis.tools.assignment_tools  # noqa: F401
-import jarvis.tools.deadline_tools    # noqa: F401
-import jarvis.tools.calendar_tools    # noqa: F401
-import jarvis.tools.search_tools      # noqa: F401
+import jarvis.tools.assignment_tools          # noqa: F401
+import jarvis.tools.deadline_tools            # noqa: F401
+import jarvis.tools.calendar_tools            # noqa: F401
+import jarvis.tools.search_tools              # noqa: F401
+import jarvis.tools.academic_decision_tools   # noqa: F401
 
 if TYPE_CHECKING:
     from jarvis.data.loader import AcademicContext

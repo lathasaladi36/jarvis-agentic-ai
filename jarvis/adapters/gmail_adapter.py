@@ -24,10 +24,15 @@ OAuth Scopes required:
 
 import base64
 import email.header
+import imaplib
+import smtplib
 from html.parser import HTMLParser
 import json
 import re
 from datetime import datetime, timedelta, timezone
+from email import message_from_bytes
+from email.header import decode_header
+from email.utils import parsedate_to_datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import Optional
@@ -47,8 +52,9 @@ class GmailAdapter:
 
     GMAIL_API_BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 
-    def __init__(self):
-        self._recipient = config.GMAIL_SUMMARY_RECIPIENT
+    def __init__(self, settings=None):
+        self._config = settings or config
+        self._recipient = self._config.GMAIL_SUMMARY_RECIPIENT
 
     # ── Status ────────────────────────────────────────────────────────
 
@@ -58,11 +64,20 @@ class GmailAdapter:
 
     def status(self) -> dict:
         """Return the current adapter status."""
-        if not config.is_gmail_configured:
+        if self._config.GMAIL_AUTH_MODE not in {"oauth", "imap_smtp"}:
+            return {"status": "not_configured", "message": "GMAIL_AUTH_MODE must be oauth or imap_smtp."}
+        if not self._config.is_gmail_configured:
+            if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+                return {
+                    "status": "not_configured",
+                    "message": "Set GMAIL_ADDRESS and GMAIL_IMAP_PASSWORD (a Gmail app password where required) in .env.",
+                }
             return {
                 "status":  "not_configured",
                 "message": "Add GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET to .env to activate Gmail.",
             }
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return {"status": "ready", "message": "Gmail IMAP/SMTP is configured for Inbox reading and digest delivery."}
         if session_manager.get_token() is None:
             return {
                 "status":  "session_expired",
@@ -86,6 +101,8 @@ class GmailAdapter:
             return {"status": "error", "message": "The inbox time window is invalid."}
 
         max_results = max(1, min(int(max_results), 500))
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return self._imap_list_inbox(since_utc, until_utc, max_results)
         query = f"in:inbox after:{int(since_utc.timestamp()) - 1} before:{int(until_utc.timestamp()) + 1}"
         messages = []
         page_token = None
@@ -115,6 +132,10 @@ class GmailAdapter:
 
     def has_sent_digest(self, subject: str, sent_on: datetime) -> Optional[bool]:
         """Check Sent mail to avoid a duplicate after an interrupted run."""
+        # The digest's local state file is the duplicate guard for IMAP mode.
+        # OAuth mode can additionally query Gmail's Sent folder.
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return False
         guard = self._check_availability()
         if guard:
             return None
@@ -242,6 +263,12 @@ class GmailAdapter:
         try:
             message = self._build_message(to=to, subject=subject,
                                           body_text=body_text, body_html=body_html)
+            if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+                message["From"] = f"JARVIS AI Assistant <{self._config.GMAIL_ADDRESS}>"
+                with smtplib.SMTP_SSL(self._config.GMAIL_SMTP_HOST, 465, timeout=20) as smtp:
+                    smtp.login(self._config.GMAIL_ADDRESS, self._config.GMAIL_IMAP_PASSWORD)
+                    smtp.send_message(message)
+                return {"status": "sent", "to": to, "subject": subject, "message_id": message.get("Message-ID")}
             raw     = self._encode_message(message)
             result  = self._api_post("messages/send", {"raw": raw})
             return {
@@ -277,6 +304,8 @@ class GmailAdapter:
         guard = self._check_availability()
         if guard:
             return guard
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return {"status": "unsupported", "message": "Draft management is available only through Gmail OAuth."}
 
         try:
             message = self._build_message(to=to, subject=subject,
@@ -305,6 +334,8 @@ class GmailAdapter:
         guard = self._check_availability()
         if guard:
             return guard
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return {"status": "unsupported", "message": "Draft management is available only through Gmail OAuth."}
 
         try:
             result = self._api_get(f"drafts?maxResults={max_results}")
@@ -328,6 +359,8 @@ class GmailAdapter:
         guard = self._check_availability()
         if guard:
             return guard
+        if self._config.GMAIL_AUTH_MODE == "imap_smtp":
+            return {"status": "unsupported", "message": "Draft management is available only through Gmail OAuth."}
 
         try:
             self._api_delete(f"drafts/{draft_id}")
@@ -344,6 +377,84 @@ class GmailAdapter:
             return s
         return None
 
+    def _imap_list_inbox(self, since: datetime, until: datetime, max_results: int) -> dict:
+        """Read and parse a bounded Inbox window over IMAP SSL."""
+        mailbox = None
+        try:
+            mailbox = imaplib.IMAP4_SSL(self._config.GMAIL_IMAP_HOST, 993)
+            mailbox.login(self._config.GMAIL_ADDRESS, self._config.GMAIL_IMAP_PASSWORD)
+            status, _ = mailbox.select("INBOX", readonly=True)
+            if status != "OK":
+                return {"status": "error", "message": "Could not select the Gmail Inbox."}
+            status, data = mailbox.search(None, "SINCE", since.strftime("%d-%b-%Y"))
+            if status != "OK":
+                return {"status": "error", "message": "Could not search the Gmail Inbox."}
+            message_ids = (data[0] or b"").split()
+            results = []
+            for message_id in reversed(message_ids):
+                status, fetched = mailbox.fetch(message_id, "(RFC822)")
+                if status != "OK":
+                    continue
+                raw = next((part[1] for part in fetched if isinstance(part, tuple) and isinstance(part[1], bytes)), None)
+                if raw is None:
+                    continue
+                parsed = self._parse_imap_message(raw, message_id.decode("ascii", errors="ignore"))
+                if parsed and since <= datetime.fromisoformat(parsed["received_at"]) <= until:
+                    results.append(parsed)
+                    if len(results) >= max_results:
+                        break
+            results.sort(key=lambda item: item["received_at"])
+            return {"status": "success", "count": len(results), "messages": results}
+        except Exception as exc:
+            return {"status": "error", "message": f"Could not read Gmail Inbox ({type(exc).__name__})."}
+        finally:
+            if mailbox is not None:
+                try:
+                    mailbox.logout()
+                except Exception:
+                    pass
+
+    @classmethod
+    def _parse_imap_message(cls, raw: bytes, message_id: str) -> Optional[dict]:
+        """Convert an RFC822 message into the adapter's normalized shape."""
+        try:
+            msg = message_from_bytes(raw)
+            received = parsedate_to_datetime(msg.get("Date", ""))
+            if received.tzinfo is None:
+                received = received.replace(tzinfo=timezone.utc)
+            received = received.astimezone(timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        plain_parts, html_parts = [], []
+        parts = msg.walk() if msg.is_multipart() else [msg]
+        for part in parts:
+            if part.get_content_maintype() == "multipart":
+                continue
+            if part.get_content_type() not in {"text/plain", "text/html"}:
+                continue
+            try:
+                content = part.get_payload(decode=True)
+                if content is None:
+                    continue
+                text = content.decode(part.get_content_charset() or "utf-8", errors="replace")
+            except (LookupError, UnicodeError, AttributeError):
+                continue
+            (plain_parts if part.get_content_type() == "text/plain" else html_parts).append(text)
+        body = "\n".join(plain_parts).strip()
+        if not body and html_parts:
+            body = cls._extract_body({"mimeType": "text/html", "body": {"data": base64.urlsafe_b64encode("\n".join(html_parts).encode()).decode()}})
+        def decoded_header(value):
+            return str(email.header.make_header(decode_header(value or "")))
+        return {
+            "id": message_id,
+            "received_at": received.isoformat(),
+            "from": decoded_header(msg.get("From", "Unknown sender")),
+            "subject": decoded_header(msg.get("Subject", "(no subject)")),
+            "snippet": body[:1000],
+            "body": body[:8000],
+            "labels": ["INBOX"],
+        }
+
     def _build_message(
         self,
         to: str,
@@ -353,7 +464,7 @@ class GmailAdapter:
     ) -> MIMEMultipart:
         """Build a MIME email message."""
         msg = MIMEMultipart("alternative")
-        msg["To"]      = to
+        msg["To"]      = f"Daily Digest <{to}>" if "<" not in to else to
         msg["Subject"] = subject
         msg.attach(MIMEText(body_text, "plain"))
         if body_html:

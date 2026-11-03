@@ -1,0 +1,77 @@
+[
+  {
+    "course_id": "CS301",
+    "name": "Theory of Computation",
+    "code": "CS301",
+    "lecturer": "Dr. Elena Marchetti",
+    "credits": 15,
+    "semester": "Semester 1 2026",
+    "description": "Automata theory, formal languages, Turing machines, and computational complexity.",
+    "tags": [
+      "automata",
+      "formal-languages",
+      "turing-machines",
+      "complexity"
+    ]
+  },
+  {
+    "course_id": "CS302",
+    "name": "Algorithms & Data Structures",
+    "code": "CS302",
+    "lecturer": "Prof. James Okafor",
+    "credits": 15,
+    "semester": "Semester 1 2026",
+    "description": "Algorithm design, analysis, sorting, searching, graphs, and dynamic programming.",
+    "tags": [
+      "algorithms",
+      "data-structures",
+      "graphs",
+      "dynamic-programming"
+    ]
+  },
+  {
+    "course_id": "CS303",
+    "name": "Operating Systems",
+    "code": "CS303",
+    "lecturer": "Dr. Priya Nair",
+    "credits": 15,
+    "semester": "Semester 1 2026",
+    "description": "Process management, memory, file systems, concurrency, and scheduling.",
+    "tags": [
+      "os",
+      "concurrency",
+      "memory-management",
+      "scheduling"
+    ]
+  },
+  {
+    "course_id": "CS304",
+    "name": "Software Engineering",
+    "code": "CS304",
+    "lecturer": "Dr. Liam Chen",
+    "credits": 15,
+    "semester": "Semester 1 2026",
+    "description": "SDLC, agile methods, design patterns, testing, and project management.",
+    "tags": [
+      "agile",
+      "design-patterns",
+      "testing",
+      "sdlc"
+    ]
+  },
+  {
+    "course_id": "CS305",
+    "name": "Database Systems",
+    "code": "CS305",
+    "lecturer": "Prof. Sara Kowalski",
+    "credits": 15,
+    "semester": "Semester 1 2026",
+    "description": "Relational databases, SQL, normalisation, transactions, and NoSQL systems.",
+    "tags": [
+      "sql",
+      "relational",
+      "nosql",
+      "transactions"
+    ]
+  }
+]

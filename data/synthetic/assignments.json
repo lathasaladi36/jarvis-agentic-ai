@@ -1,0 +1,682 @@
+[
+  {
+    "assignment_id": "CS301-A01",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Design a Deterministic Finite Automaton (DFA)",
+    "description": "Construct a DFA that accepts all binary strings divisible by 3. Draw the state diagram and provide the formal 5-tuple definition.",
+    "due_date": "2026-10-30",
+    "estimated_hours": 3.0,
+    "priority": 5,
+    "submission_status": "submitted",
+    "weight": 15,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A02",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "NFA to DFA Conversion",
+    "description": "Convert the given Non-deterministic Finite Automaton to an equivalent DFA using the subset construction algorithm.",
+    "due_date": "2026-11-06",
+    "estimated_hours": 2.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A03",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Context-Free Grammar Design",
+    "description": "Design a context-free grammar for the language L = {a^n b^n | n ≥ 1} and prove it generates only strings in L.",
+    "due_date": "2026-11-15",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A04",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Pushdown Automaton Construction",
+    "description": "Construct a Pushdown Automaton (PDA) that recognises the language of balanced parentheses.",
+    "due_date": "2026-10-29",
+    "estimated_hours": 4.0,
+    "priority": 5,
+    "submission_status": "in_progress",
+    "weight": 20,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A05",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Turing Machine Simulation",
+    "description": "Design a Turing Machine that computes the function f(n) = n+1 for a unary encoded input n.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "in_progress",
+    "weight": 20,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A06",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Chomsky Normal Form Conversion",
+    "description": "Convert the given context-free grammar to Chomsky Normal Form (CNF). Show all steps including elimination of unit productions and ε-productions.",
+    "due_date": "2026-11-22",
+    "estimated_hours": 3.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A07",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Pumping Lemma Application",
+    "description": "Use the Pumping Lemma to prove that the language L = {a^n b^n c^n | n ≥ 1} is not context-free.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 2.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS301-A08",
+    "course_id": "CS301",
+    "course_name": "Theory of Computation",
+    "title": "Decidability and Complexity Essay",
+    "description": "Write a 1500-word essay comparing decidable and undecidable problems. Include examples of problems in P, NP, and NP-complete classes.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 4.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 0,
+    "tags": [
+      "automata",
+      "formal-languages"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A01",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Merge Sort Implementation & Analysis",
+    "description": "Implement merge sort in Python. Analyse its time and space complexity and compare empirically with insertion sort on arrays of size 100, 1000, 10000.",
+    "due_date": "2026-11-12",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A02",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Binary Search Tree Operations",
+    "description": "Implement a Binary Search Tree with insert, delete, search, and in-order traversal. Include unit tests for all operations.",
+    "due_date": "2026-10-30",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A03",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Graph Shortest Path Algorithms",
+    "description": "Implement both Dijkstra's and Bellman-Ford algorithms. Compare their performance on weighted directed graphs with and without negative edges.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "submitted",
+    "weight": 20,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A04",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Dynamic Programming — Knapsack Problem",
+    "description": "Solve the 0/1 Knapsack Problem using dynamic programming. Include memoisation and tabulation approaches with complexity analysis.",
+    "due_date": "2026-11-20",
+    "estimated_hours": 3.0,
+    "priority": 4,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A05",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Hash Table Design",
+    "description": "Design and implement a hash table with open addressing. Handle collisions using linear probing, quadratic probing, and double hashing.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 4.0,
+    "priority": 3,
+    "submission_status": "submitted",
+    "weight": 10,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A06",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Red-Black Tree Analysis",
+    "description": "Explain the properties of Red-Black trees. Trace the insertion of keys [10, 20, 30, 15, 25] into an initially empty Red-Black tree.",
+    "due_date": "2026-11-02",
+    "estimated_hours": 2.5,
+    "priority": 3,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A07",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Algorithm Design Portfolio",
+    "description": "Submit a portfolio of 5 algorithm problems solved using greedy, divide-and-conquer, and dynamic programming paradigms.",
+    "due_date": "2026-11-23",
+    "estimated_hours": 6.0,
+    "priority": 5,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS302-A08",
+    "course_id": "CS302",
+    "course_name": "Algorithms & Data Structures",
+    "title": "Big-O Complexity Worksheet",
+    "description": "Complete the provided worksheet analysing the time and space complexity of 15 algorithm fragments.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 1.5,
+    "priority": 2,
+    "submission_status": "submitted",
+    "weight": 0,
+    "tags": [
+      "algorithms",
+      "data-structures"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A01",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Process Scheduling Simulation",
+    "description": "Implement FCFS, SJF, Round Robin (quantum=2), and Priority scheduling algorithms. Compare average waiting time and turnaround time on the provided process set.",
+    "due_date": "2026-11-08",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "in_progress",
+    "weight": 20,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A02",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Memory Management — Page Replacement",
+    "description": "Simulate FIFO, LRU, and Optimal page replacement algorithms. Compute page fault rates for a reference string of 20 accesses with 4 frames.",
+    "due_date": "2026-11-21",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A03",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Deadlock Detection & Prevention",
+    "description": "Implement the Banker's Algorithm for deadlock avoidance. Given the resource allocation matrix, determine if the system is in a safe state.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A04",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "File System Implementation",
+    "description": "Design a simple inode-based file system in Python. Implement create, read, write, and delete operations with a simulated block device.",
+    "due_date": "2026-11-08",
+    "estimated_hours": 6.0,
+    "priority": 5,
+    "submission_status": "submitted",
+    "weight": 20,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A05",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Shell Script — Process Monitoring",
+    "description": "Write a shell script that monitors CPU and memory usage of running processes, logs results every 30 seconds, and alerts when thresholds are exceeded.",
+    "due_date": "2026-11-15",
+    "estimated_hours": 3.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A06",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Semaphores and Mutex Lab",
+    "description": "Using Python threading, solve the Dining Philosophers problem using semaphores. Demonstrate deadlock-free operation.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A07",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "OS Kernel Concepts Essay",
+    "description": "Write a 2000-word comparative essay on monolithic vs. microkernel architectures. Use Linux and MINIX as case studies.",
+    "due_date": "2026-11-04",
+    "estimated_hours": 3.0,
+    "priority": 2,
+    "submission_status": "submitted",
+    "weight": 10,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS303-A08",
+    "course_id": "CS303",
+    "course_name": "Operating Systems",
+    "title": "Virtual Memory Worksheet",
+    "description": "Complete the worksheet on virtual memory, page tables, TLB hit/miss calculations, and effective access time.",
+    "due_date": "2026-11-18",
+    "estimated_hours": 1.5,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 0,
+    "tags": [
+      "os",
+      "concurrency"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A01",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Requirements Engineering Report",
+    "description": "Produce a Software Requirements Specification (SRS) document for a university room booking system. Include functional, non-functional, and system requirements.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 5.0,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A02",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "UML Design — Class & Sequence Diagrams",
+    "description": "Create UML class diagrams and sequence diagrams for the library management system case study provided in lectures.",
+    "due_date": "2026-11-08",
+    "estimated_hours": 3.5,
+    "priority": 3,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A03",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Agile Sprint Planning Exercise",
+    "description": "Given the product backlog for a student portal app, create a sprint plan for 2-week sprints. Estimate story points using planning poker.",
+    "due_date": "2026-11-26",
+    "estimated_hours": 2.5,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A04",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Design Patterns Implementation",
+    "description": "Implement three design patterns (Observer, Factory, Singleton) in Python. Provide UML diagrams and explain each pattern's use case.",
+    "due_date": "2026-10-30",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A05",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Software Testing Report",
+    "description": "Design a test plan for the given payroll system. Include unit tests, integration tests, and system tests. Achieve >80% code coverage.",
+    "due_date": "2026-11-11",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "not_started",
+    "weight": 20,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A06",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Code Review Exercise",
+    "description": "Review the provided Python codebase (500 LOC). Identify at least 10 issues relating to design, security, performance, and maintainability.",
+    "due_date": "2026-11-14",
+    "estimated_hours": 2.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A07",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Group Project — Phase 1: Architecture",
+    "description": "Submit the architectural design document for your group project. Include component diagrams, technology stack justification, and API contracts.",
+    "due_date": "2026-10-30",
+    "estimated_hours": 6.0,
+    "priority": 5,
+    "submission_status": "not_started",
+    "weight": 20,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS304-A08",
+    "course_id": "CS304",
+    "course_name": "Software Engineering",
+    "title": "Reflective Journal — Week 1-4",
+    "description": "Submit a reflective journal (800 words) covering your learning experience in the first four weeks of the module.",
+    "due_date": "2026-11-05",
+    "estimated_hours": 1.5,
+    "priority": 1,
+    "submission_status": "in_progress",
+    "weight": 0,
+    "tags": [
+      "agile",
+      "design-patterns"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A01",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "SQL Query Practice Set",
+    "description": "Complete the 20 SQL queries on the provided university database schema. Queries cover SELECT, JOIN, GROUP BY, subqueries, and window functions.",
+    "due_date": "2026-11-14",
+    "estimated_hours": 3.0,
+    "priority": 3,
+    "submission_status": "not_started",
+    "weight": 10,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A02",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Database Normalisation Assignment",
+    "description": "Normalise the given un-normalised relation to 3NF. Show each step: 1NF, 2NF, 3NF with functional dependencies at each stage.",
+    "due_date": "2026-10-29",
+    "estimated_hours": 4.0,
+    "priority": 4,
+    "submission_status": "not_started",
+    "weight": 15,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A03",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Transaction Management Lab",
+    "description": "Implement a banking transaction system demonstrating ACID properties. Show commit, rollback, and concurrency control with isolation levels.",
+    "due_date": "2026-11-06",
+    "estimated_hours": 4.5,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A04",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Entity-Relationship Diagram Design",
+    "description": "Design a complete ER diagram for a hospital management system. Include entities, relationships, cardinalities, and attributes.",
+    "due_date": "2026-11-16",
+    "estimated_hours": 3.0,
+    "priority": 3,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A05",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "NoSQL vs SQL Comparative Study",
+    "description": "Write a technical report (2000 words) comparing MongoDB and PostgreSQL for an e-commerce application. Include performance benchmarks.",
+    "due_date": "2026-10-31",
+    "estimated_hours": 3.5,
+    "priority": 3,
+    "submission_status": "in_progress",
+    "weight": 15,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A06",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Stored Procedures & Triggers",
+    "description": "Create stored procedures and triggers in PostgreSQL for the given inventory management schema. Include error handling.",
+    "due_date": "2026-11-01",
+    "estimated_hours": 3.5,
+    "priority": 4,
+    "submission_status": "submitted",
+    "weight": 15,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A07",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Database Security Implementation",
+    "description": "Implement role-based access control on the university database. Create roles for student, lecturer, and admin with appropriate privileges.",
+    "due_date": "2026-11-14",
+    "estimated_hours": 3.0,
+    "priority": 4,
+    "submission_status": "in_progress",
+    "weight": 10,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  },
+  {
+    "assignment_id": "CS305-A08",
+    "course_id": "CS305",
+    "course_name": "Database Systems",
+    "title": "Data Warehousing & ETL Pipeline",
+    "description": "Design a star schema data warehouse for student performance analytics. Implement an ETL pipeline using Python to populate it.",
+    "due_date": "2026-10-29",
+    "estimated_hours": 5.0,
+    "priority": 5,
+    "submission_status": "submitted",
+    "weight": 10,
+    "tags": [
+      "sql",
+      "relational"
+    ],
+    "notes": null
+  }
+]

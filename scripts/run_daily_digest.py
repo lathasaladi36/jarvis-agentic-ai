@@ -21,11 +21,14 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--once", action="store_true", help="Run and send one digest now")
     mode.add_argument("--daemon", action="store_true", help="Stay running and send at the configured local time daily")
+    parser.add_argument("--force", action="store_true", help="Force send even if a digest was already sent today")
+    parser.add_argument("--revision", action="store_true", help="Force send an announcement/revision update email")
+    parser.add_argument("--daily", action="store_true", help="Force send a standard daily digest email")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if not config.DIGEST_ENABLED:
-        print("Daily digest is disabled. Set DIGEST_ENABLED=true in .env after OAuth and recipient setup.")
+        print("Daily digest is disabled. Set DIGEST_ENABLED=true in .env after configuring Gmail and the recipient.")
         return 2
     if not config.GMAIL_SUMMARY_RECIPIENT:
         print("Set GMAIL_SUMMARY_RECIPIENT in .env before enabling the digest.")
@@ -36,7 +39,8 @@ def main() -> int:
 
     service = DailyDigestService()
     if args.once:
-        result = service.run_once()
+        is_rev = True if args.revision else (False if args.daily else None)
+        result = service.run_once(force=args.force, is_revision=is_rev)
         print(f"Digest result: {result}")
         return 0 if result.get("status") in {"sent", "skipped_duplicate"} else 1
 

@@ -66,9 +66,14 @@ class JarvisConfig:
     AGENT_SESSION_TIMEOUT: int           # seconds (3600 = 1 hour)
 
     # ── Gmail (OAuth 2.0) ────────────────────────────────────────────
+    GMAIL_AUTH_MODE: str
     GMAIL_CLIENT_ID: str
     GMAIL_CLIENT_SECRET: str
     GMAIL_REDIRECT_URI: str
+    GMAIL_ADDRESS: str
+    GMAIL_IMAP_PASSWORD: str
+    GMAIL_IMAP_HOST: str
+    GMAIL_SMTP_HOST: str
     GMAIL_SUMMARY_RECIPIENT: str
 
     # ── Daily digest ────────────────────────────────────────────────
@@ -83,11 +88,19 @@ class JarvisConfig:
     GCLASSROOM_CLIENT_ID: str
     GCLASSROOM_CLIENT_SECRET: str
 
+    # ── Moodle Web Services ───────────────────────────────────────────
+    ACADEMIC_SOURCE: str
+    MOODLE_BASE_URL: str
+    MOODLE_TOKEN: str
+
     # ── Adzuna Jobs (API Key) ────────────────────────────────────────
     ADZUNA_APP_ID: str
     ADZUNA_APP_KEY: str
     ADZUNA_COUNTRY: str
     ADZUNA_BASE_URL: str
+    JOB_PREFERRED_LOCATIONS: str
+    JOB_TARGET_LEVELS: str
+    JOB_PRIMARY_SKILLS: str
 
     # ── Gemini API (Primary LLM) ──────────────────────────────────────
     GEMINI_API_KEY: str
@@ -106,13 +119,20 @@ class JarvisConfig:
 
     @property
     def is_gmail_configured(self) -> bool:
-        """Returns True only when Gmail credentials have been provided."""
+        """Return whether the selected Gmail authentication mode is configured."""
+        if self.GMAIL_AUTH_MODE == "imap_smtp":
+            return bool(self.GMAIL_ADDRESS and self.GMAIL_IMAP_PASSWORD)
         return bool(self.GMAIL_CLIENT_ID and self.GMAIL_CLIENT_SECRET)
 
     @property
     def is_classroom_configured(self) -> bool:
         """Returns True only when Google Classroom credentials have been provided."""
         return bool(self.GCLASSROOM_CLIENT_ID and self.GCLASSROOM_CLIENT_SECRET)
+
+    @property
+    def is_moodle_configured(self) -> bool:
+        """Return whether the Moodle REST endpoint and token are configured."""
+        return bool(self.MOODLE_BASE_URL and self.MOODLE_TOKEN)
 
     @property
     def is_adzuna_configured(self) -> bool:
@@ -197,9 +217,14 @@ config = JarvisConfig(
     AGENT_SESSION_TIMEOUT=_get_int("AGENT_SESSION_TIMEOUT", 3600),
 
     # ── Gmail ────────────────────────────────────────────────────
+    GMAIL_AUTH_MODE=_get("GMAIL_AUTH_MODE", "oauth").lower(),
     GMAIL_CLIENT_ID=_resolve_secret("GMAIL_CLIENT_ID"),
     GMAIL_CLIENT_SECRET=_resolve_secret("GMAIL_CLIENT_SECRET"),
     GMAIL_REDIRECT_URI=_get("GMAIL_REDIRECT_URI", "http://localhost:8080/callback"),
+    GMAIL_ADDRESS=_get("GMAIL_ADDRESS"),
+    GMAIL_IMAP_PASSWORD=_resolve_secret("GMAIL_IMAP_PASSWORD"),
+    GMAIL_IMAP_HOST=_get("GMAIL_IMAP_HOST", "imap.gmail.com"),
+    GMAIL_SMTP_HOST=_get("GMAIL_SMTP_HOST", "smtp.gmail.com"),
     GMAIL_SUMMARY_RECIPIENT=_get("GMAIL_SUMMARY_RECIPIENT"),
 
     # ── Daily digest ────────────────────────────────────────────────
@@ -214,11 +239,19 @@ config = JarvisConfig(
     GCLASSROOM_CLIENT_ID=_resolve_secret("GCLASSROOM_CLIENT_ID"),
     GCLASSROOM_CLIENT_SECRET=_resolve_secret("GCLASSROOM_CLIENT_SECRET"),
 
+    # ── Moodle Web Services ────────────────────────────────────────
+    ACADEMIC_SOURCE=_get("ACADEMIC_SOURCE", "google_classroom").lower(),
+    MOODLE_BASE_URL=_get("MOODLE_BASE_URL").rstrip("/"),
+    MOODLE_TOKEN=_resolve_secret("MOODLE_TOKEN"),
+
     # ── Adzuna ───────────────────────────────────────────────────
     ADZUNA_APP_ID=_resolve_secret("ADZUNA_APP_ID"),
     ADZUNA_APP_KEY=_resolve_secret("ADZUNA_APP_KEY"),
     ADZUNA_COUNTRY=_get("ADZUNA_COUNTRY", "gb"),
     ADZUNA_BASE_URL=_get("ADZUNA_BASE_URL", "https://api.adzuna.com/v1/api/jobs"),
+    JOB_PREFERRED_LOCATIONS=_get("JOB_PREFERRED_LOCATIONS", "Dallas,Texas,Remote,US"),
+    JOB_TARGET_LEVELS=_get("JOB_TARGET_LEVELS", "intern,entry-level,graduate,junior"),
+    JOB_PRIMARY_SKILLS=_get("JOB_PRIMARY_SKILLS", "python,sql,machine learning,ai"),
 
     # ── Gemini ───────────────────────────────────────────────────
     GEMINI_API_KEY=_resolve_secret("GEMINI_API_KEY"),

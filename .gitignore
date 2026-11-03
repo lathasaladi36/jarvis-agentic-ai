@@ -63,15 +63,17 @@ htmlcov/
 Thumbs.db
 
 # --------------------------
-# Jupyter (if used later)
+# Jupyter
 # --------------------------
 .ipynb_checkpoints/
 *.ipynb
+!JARVIS_Academic_Demonstration.ipynb
 
 # --------------------------
 # Distribution / Packaging
 # --------------------------
 *.manifest
 *.spec
+*.zip
 pip-log.txt
 pip-delete-this-directory.txt

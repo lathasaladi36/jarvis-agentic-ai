@@ -1,0 +1,14 @@
+{
+  "student_id": "STU001",
+  "name": "Alex Johnson",
+  "email": "alex.johnson@university.ac.uk",
+  "courses": [
+    "CS301",
+    "CS302",
+    "CS303",
+    "CS304",
+    "CS305"
+  ],
+  "study_hours_per_day": 6.0,
+  "preferred_work_start": "09:00"
+}

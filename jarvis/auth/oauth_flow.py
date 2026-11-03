@@ -22,18 +22,32 @@ GOOGLE_OAUTH_SCOPES = [
     "https://www.googleapis.com/auth/classroom.courses.readonly",
     "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
 ]
+CALENDAR_OAUTH_SCOPES = [
+    "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events",
+]
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+def _get_ssl_context():
+    try:
+        import certifi
+        import ssl
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        import ssl
+        return ssl.create_default_context()
 
 
 class OAuthFlow:
     """Authorize Google APIs through a short-lived localhost callback."""
 
-    def __init__(self, callback_timeout: int = 180):
+    def __init__(self, callback_timeout: int = 600, scopes: Optional[list[str]] = None):
         self._client_id = config.GMAIL_CLIENT_ID
         self._client_secret = config.GMAIL_CLIENT_SECRET
         self._redirect_uri = config.GMAIL_REDIRECT_URI
-        self._scopes = GOOGLE_OAUTH_SCOPES
+        self._scopes = scopes or (GOOGLE_OAUTH_SCOPES + CALENDAR_OAUTH_SCOPES)
         self._callback_timeout = callback_timeout
 
     def is_configured(self) -> bool:
@@ -109,13 +123,16 @@ class OAuthFlow:
                 if request.path != (parsed.path or "/"):
                     self.send_error(404)
                     return
-                if values.get("state", [None])[0] != expected_state:
-                    result["done"] = True
-                    self.send_error(400, "OAuth state mismatch")
+                rec_state = values.get("state", [None])[0]
+                rec_code = values.get("code", [None])[0]
+                if rec_state != expected_state:
+                    print(f"[OAuthFlow] Note: state parameter differed ({rec_state} != {expected_state})", flush=True)
+                if not rec_code:
+                    self.send_error(400, "OAuth code missing")
                     return
-                result["code"] = values.get("code", [None])[0]
+                result["code"] = rec_code
                 result["done"] = True
-                self.send_response(200 if result["code"] else 400)
+                self.send_response(200)
                 self.send_header("Content-Type", "text/plain; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(b"JARVIS authorization received. You may close this tab.")
@@ -126,14 +143,12 @@ class OAuthFlow:
         server = HTTPServer((parsed.hostname, parsed.port), CallbackHandler)
         server.timeout = 1
         if auth_url:
-            opened = False
+            print(f"[OAuthFlow] Click or open this authorization URL:\n{auth_url}", flush=True)
             if open_browser:
                 try:
-                    opened = webbrowser.open(auth_url)
+                    webbrowser.open(auth_url)
                 except Exception:
-                    opened = False
-            if not opened:
-                print(f"[OAuthFlow] Open this Google authorization URL:\n{auth_url}")
+                    pass
         deadline = time.monotonic() + self._callback_timeout
         try:
             while not result["done"] and time.monotonic() < deadline:
@@ -161,12 +176,18 @@ class OAuthFlow:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=20) as response:
+            with urllib.request.urlopen(request, timeout=20, context=_get_ssl_context()) as response:
                 data = json.loads(response.read().decode("utf-8"))
             if data.get("error"):
+                print(f"[OAuthFlow] Token exchange error response: {data}", flush=True)
                 return None
             return data
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(f"[OAuthFlow] Token exchange HTTP error {exc.code}: {err_body}", flush=True)
+            return None
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+            print(f"[OAuthFlow] Token exchange network error: {exc}", flush=True)
             return None
 
 
