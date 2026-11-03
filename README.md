@@ -76,7 +76,6 @@ JARVIS/
 │       ├── gmail_adapter.py           # Gmail Send + Draft (base code)
 │       ├── gcal_adapter.py            # Google Calendar (base code)
 │       ├── gclassroom_adapter.py      # Google Classroom (OAuth, read-only)
-│       ├── moodle_adapter.py          # Moodle Web Services (token, read-only)
 │       ├── adzuna_adapter.py          # Adzuna Jobs (base code)
 │       └── gemini_adapter.py          # Gemini API (base code)
 ├── data/
@@ -185,8 +184,6 @@ With `GMAIL_AUTH_MODE=oauth`, authorize Gmail and Classroom with `python -m jarv
 
 OAuth consent includes Gmail read-only, Gmail send/compose, and Classroom read-only permissions. Access tokens expire; a stored refresh token lets JARVIS renew them without prompting each day. Revoked or invalid refresh tokens stop the run safely. In IMAP/SMTP mode Gmail credentials are used only for Gmail protocols; this does not grant Classroom access. Adzuna alert emails are included as ordinary Gmail messages; Adzuna API credentials are not required for this workflow.
 
-To use a Moodle sandbox instead of Google Classroom, set `ACADEMIC_SOURCE=moodle`, `MOODLE_BASE_URL` to the site origin, and `MOODLE_TOKEN` to a read-only Moodle Web Services token. The Moodle site must enable REST web services and include `core_webservice_get_site_info`, `core_enrol_get_users_courses`, and `mod_assign_get_assignments` in the token's service. JARVIS only reads these APIs; it does not create accounts, courses, or assignments. The endpoint and token are local settings and are never committed.
-
 ---
 
 ## 🔌 Integrations
@@ -198,10 +195,9 @@ Adapters are preserved. Offline agent and digest tests use mocks and synthetic f
 | Gmail (Inbox read + send + draft) | OAuth 2.0 | Ready for local setup and authorization |
 | Gmail (Inbox read + digest send) | IMAP/SMTP SSL | Optional; Google may require an app password; draft tools are not supported |
 | Google Classroom | OAuth 2.0 | Read-only adapter retained; password-based IMAP/SMTP does not grant access |
-| Moodle | Web Services token | Optional read-only adapter; the site administrator must enable REST access and required functions |
+| Google Calendar | OAuth 2.0 | Active; live calendar sync and study block actuation |
 | Adzuna Jobs API | App ID + key | Optional; not used when reading Adzuna alert emails |
 | Gemini API | API Key | Primary provider; local digest summary used when unavailable |
-| Google Calendar | OAuth 2.0 | 🔮 Future phase |
 
 ---
 
