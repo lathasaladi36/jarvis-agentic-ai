@@ -516,20 +516,6 @@ print(f"✅ Unified Pipeline: Academic Agent Plan -> Google Calendar -> Email Di
 ✅ Unified Pipeline: Academic Agent Plan -> Google Calendar -> Email Digest"""
     cells.append(create_code_cell(code_digest, [make_stream_output(out_digest)]))
 
-    # Visual Evidence: Delivered Gmail Daily Digest Screenshots
-    cells.append(create_markdown_cell(
-"""### 📸 Visual Output Verification: Live Gmail Daily Digest Delivered via SMTP (2026-11-03)
-
-Below are the visual outputs captured directly from the student's Gmail inbox (`jarvistest450@gmail.com`) confirming live end-to-end delivery of the prioritized study plan, Google Calendar commitments, and Adzuna career alerts:
-
-#### 1. Daily Schedule & Commitments (Google Calendar Sync)
-![JARVIS Daily Digest Email Header](assets/jarvis_daily_digest_header.png)
-
-#### 2. Colliding Deliverables Briefing & Career Job Alerts
-![JARVIS Daily Digest Deliverables & Adzuna Alerts](assets/jarvis_daily_digest_deliverables.png)
-"""
-    ))
-
     # -------------------------------------------------------------
     # Section 6: Advanced Agentic Problem Solving & Curriculum Alignment
     # -------------------------------------------------------------
@@ -696,16 +682,6 @@ In addition to programmatic execution and morning email digests, JARVIS includes
 streamlit run ui/app.py
 ```
 *(Automatically opens the interactive web dashboard at `http://localhost:8501`)*
-"""
-    ))
-
-    # Visual Evidence: Interactive Streamlit Chatbot Screenshot
-    cells.append(create_markdown_cell(
-"""### 📸 Visual Output Verification: Interactive Streamlit Web Chatbot
-
-Below is the visual output captured directly from the live browser interface (`http://localhost:8501`), demonstrating conversational query parsing, the Adzuna career job alert work authorization audit (8 CFR § 214.2), and Human-in-the-Loop email dispatch governance:
-
-![JARVIS Streamlit Chatbot Interface](assets/jarvis_chatbot_interface.png)
 """
     ))
 
