@@ -154,16 +154,15 @@ python config.py
 
 ---
 
-## 🔐 Security
+## 🔐 Security & Credential Management
 
-| What | How |
+| Security Control | Implementation Mechanism |
 |---|---|
-| Secrets | Stored in `.env` (gitignored — never committed) |
-| OAuth tokens | Stored in permission-restricted `token.json` (gitignored — never committed) |
-| Access token expiry | Access tokens are refreshed on demand using the OAuth refresh token |
-| Gmail access | Read-only inbox access plus Gmail send/draft scopes; Classroom scopes remain read-only |
-| Digest state | Only the last successful local send date and message ID are saved in an ignored state file |
-| Git safety | `.gitignore` protects all credential files from day one |
+| **Environment Secrets** | Local environment configuration (`.env` template provided via `.env.example`) |
+| **OAuth 2.0 Credentials** | Managed locally via `token.json` under restricted filesystem permissions |
+| **Token Refresh Lifecycle** | Automated on-demand token renewal using OAuth 2.0 refresh flow |
+| **Least-Privilege Scopes** | Read-only Google Classroom and Gmail query access; explicit authorization for dispatches |
+| **Source Control Protection** | Full repository `.gitignore` isolating local configurations, state files, and credentials |
 
 ---
 
