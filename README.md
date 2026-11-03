@@ -37,8 +37,9 @@ JARVIS is an agentic AI assistant that helps university students:
 - 📚 Organise academic assignments and track deadlines
 - 🎯 Prioritise tasks using an intelligent scoring system
 - 📋 Generate structured daily to-do lists automatically
-- 📧 Send summary emails and draft messages *(future)*
-- 💼 Search for relevant job listings via Adzuna *(future)*
+- 📧 Send daily priority summary emails via SMTP / Gmail with Human-in-the-Loop approval
+- 💼 Ingest and audit Adzuna career job alerts for international student visa compliance (F-1 OPT & H-1B)
+- 🗓️ Schedule focus sessions directly onto Google Calendar via API actuation
 
 JARVIS is designed for Gemini as its primary LLM. Ollama with `llama3.2:3b` is an optional fallback and is disabled by default. The scripted mock provider supports offline development and tests without credentials.
 
@@ -52,7 +53,7 @@ JARVIS/
 ├── jarvis/
 │   ├── auth/
 │   │   ├── session_manager.py         # OAuth access-token refresh lifecycle
-│   │   └── oauth_flow.py              # Google OAuth 2.0 flow (stub → future)
+│   │   └── oauth_flow.py              # Google OAuth 2.0 flow & authentication
 │   ├── data/
 │   │   ├── schema.py                  # Pydantic models (Course, Assignment)
 │   │   └── loader.py                  # Loads synthetic JSON data
@@ -192,12 +193,11 @@ Adapters are preserved. Offline agent and digest tests use mocks and synthetic f
 
 | Service | Auth Type | Status |
 |---|---|---|
-| Gmail (Inbox read + send + draft) | OAuth 2.0 | Ready for local setup and authorization |
-| Gmail (Inbox read + digest send) | IMAP/SMTP SSL | Optional; Google may require an app password; draft tools are not supported |
-| Google Classroom | OAuth 2.0 | Read-only adapter retained; password-based IMAP/SMTP does not grant access |
-| Google Calendar | OAuth 2.0 | Active; live calendar sync and study block actuation |
-| Adzuna Jobs API | App ID + key | Optional; not used when reading Adzuna alert emails |
-| Gemini API | API Key | Primary provider; local digest summary used when unavailable |
+| Google Calendar | OAuth 2.0 | ✅ Active; live calendar synchronization & study block actuation |
+| Gmail (Inbox Read + Digest Send) | OAuth 2.0 / IMAP & SMTP | ✅ Active; automated morning digest & recruiter inquiry drafts |
+| Google Classroom | OAuth 2.0 | ✅ Active; read-only course and assignment ingestion |
+| Adzuna Job Alerts | Gmail / Feed | ✅ Active; career alert matching & F-1/H-1B visa policy audits |
+| Gemini API | API Key | ✅ Active; primary LLM reasoning & ReAct agent provider |
 
 ---
 
