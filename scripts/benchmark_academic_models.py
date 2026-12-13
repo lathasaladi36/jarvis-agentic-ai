@@ -1,14 +1,14 @@
 """
-JARVIS — Academic Model Evaluation Benchmark
-=============================================
-Compares a Pretrained Baseline Model (zero-shot, no tools) against
-the Tuned JARVIS ReAct Agent on 5 standardized academic planning scenarios:
+JARVIS — Academic Behavior Smoke-Test Benchmark
+===============================================
+NOTE: In --offline mode, this script runs against scripted MockLLMProvider
+responses ([SIMULATED]) to verify the AgentLoop, AcademicVerifier, and tool
+integration deterministically. Those scripted scores are NOT empirical model
+training evaluations.
 
-1. Standard Academic Planning (Full course catalog & prioritization)
-2. Changed Deadline Detection (Announcement vs. assignment due date)
-3. Conflicting Deadlines / Workload Collision (Staggered scheduling)
-4. Duplicate Assignment Records (Deduplication & alert disclosure)
-5. Incomplete Information & Tool Failure (Safe uncertainty & error recovery)
+For REAL Pretrained vs. Student-Trained LoRA model evaluation on held-out test
+cases, run:
+    python3 training/evaluate_models.py
 
 Usage:
     python scripts/benchmark_academic_models.py --offline
@@ -313,8 +313,9 @@ class AcademicBenchmark:
     #  Summary Reporting
     # ------------------------------------------------------------------ #
     def print_summary_table(self, results: list[ScenarioResult]):
+        mode_tag = "[LIVE API]" if self.mode == "live" else "[SIMULATED — Scripted Mock Smoke Test; NOT Model Eval]"
         print("\n" + "=" * 90)
-        print("  📊 JARVIS ACADEMIC BENCHMARK SCORECARD: BASELINE LLM vs. TUNED JARVIS AGENT")
+        print(f"  📊 JARVIS ACADEMIC WORKFLOW SCORECARD {mode_tag}")
         print("=" * 90)
         header = f"  {'Scenario':<38} | {'Baseline':<12} | {'JARVIS Agent':<14} | {'Status'}"
         print(header)
@@ -331,7 +332,10 @@ class AcademicBenchmark:
         avg_b = total_b / len(results)
         avg_a = total_a / len(results)
         print("  " + "=" * 86)
-        print(f"  {'COMPOSITE ACADEMIC BENCHMARK':<38} | {avg_b:>8.1f}/100 | {avg_a:>10.1f}/100 | +{avg_a - avg_b:4.1f}% Outperformance")
+        print(f"  {'COMPOSITE WORKFLOW SMOKE TEST':<38} | {avg_b:>8.1f}/100 | {avg_a:>10.1f}/100 | +{avg_a - avg_b:4.1f}% Outperformance")
+        if self.mode != "live":
+            print("  ℹ️  Offline scores use scripted MockLLMProvider fixtures.")
+            print("  ℹ️  For real Pretrained vs. LoRA model metrics, run: python3 training/evaluate_models.py")
         print("=" * 90 + "\n")
 
     def save_report(self, results: list[ScenarioResult], path: str = None) -> str:
@@ -339,9 +343,17 @@ class AcademicBenchmark:
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
             path = f"logs/academic_benchmark_{ts}.json"
         Path(path).parent.mkdir(parents=True, exist_ok=True)
+        is_sim = self.mode != "live"
         data = {
             "timestamp": datetime.now().isoformat(),
             "mode": self.mode,
+            "is_simulated": is_sim,
+            "note": (
+                "Offline scripted MockLLMProvider workflow smoke test (not empirical model evaluation). "
+                "See training/evaluate_models.py for real Pretrained vs. Student-Trained LoRA results."
+                if is_sim else
+                "Live API workflow benchmark."
+            ),
             "average_baseline_score": sum(r.baseline_score for r in results) / len(results),
             "average_agent_score": sum(r.agent_score for r in results) / len(results),
             "scenarios": [

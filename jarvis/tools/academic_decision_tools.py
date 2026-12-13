@@ -34,11 +34,11 @@ def _load_policies() -> dict:
             pass
     return {
         "grading_policies": {
-            "CS301": {"course_name": "Theory of Computation", "lecturer": "Dr. Elena Marchetti", "email": "elena.marchetti@university.edu", "weights": {"final_exam": 0.40, "assignments": 0.25}},
-            "CS302": {"course_name": "Algorithms & Data Structures", "lecturer": "Prof. James Okafor", "email": "james.okafor@university.edu", "weights": {"final_project": 0.35, "midterm_exam": 0.30}},
-            "CS303": {"course_name": "Operating Systems", "lecturer": "Dr. Priya Nair", "email": "priya.nair@university.edu", "weights": {"final_exam": 0.35, "kernel_project": 0.35}},
-            "CS304": {"course_name": "Software Engineering", "lecturer": "Dr. Liam Chen", "email": "liam.chen@university.edu", "weights": {"capstone_project": 0.45, "sprint_milestones": 0.30}},
-            "CS305": {"course_name": "Database Systems", "lecturer": "Prof. Sara Kowalski", "email": "sara.kowalski@university.edu", "weights": {"final_exam": 0.30, "sql_project": 0.30}},
+            "CS301": {"course_name": "Theory of Computation", "lecturer": "Dr. Elena Marchetti", "email": "cs301.instructor@example.edu", "weights": {"final_exam": 0.40, "assignments": 0.25}},
+            "CS302": {"course_name": "Algorithms & Data Structures", "lecturer": "Prof. James Okafor", "email": "cs302.instructor@example.edu", "weights": {"final_project": 0.35, "midterm_exam": 0.30}},
+            "CS303": {"course_name": "Operating Systems", "lecturer": "Dr. Priya Nair", "email": "cs303.instructor@example.edu", "weights": {"final_exam": 0.35, "kernel_project": 0.35}},
+            "CS304": {"course_name": "Software Engineering", "lecturer": "Dr. Liam Chen", "email": "cs304.instructor@example.edu", "weights": {"capstone_project": 0.45, "sprint_milestones": 0.30}},
+            "CS305": {"course_name": "Database Systems", "lecturer": "Prof. Sara Kowalski", "email": "cs305.instructor@example.edu", "weights": {"final_exam": 0.30, "sql_project": 0.30}},
         }
     }
 
@@ -95,6 +95,28 @@ def schedule_study_blocks(
     desc = description or f"Autonomous study block scheduled by JARVIS to ensure timely completion of {course_code or 'coursework'}."
 
     if gcal and hasattr(gcal, "is_available") and gcal.is_available():
+        # Check for scheduling collisions / double-booking
+        if hasattr(gcal, "get_conflicts"):
+            conflicts = gcal.get_conflicts(start_time=start_dt, end_time=end_dt)
+            if conflicts:
+                conflict_titles = ", ".join(f"'{c.get('title')}'" for c in conflicts)
+                first_conflict = conflicts[0].get("title", "Existing Event")
+                return {
+                    "status": "conflict_prevented",
+                    "action": "calendar_collision_check",
+                    "title": event_title,
+                    "start": start_dt.strftime("%Y-%m-%d %I:%M %p"),
+                    "end": end_dt.strftime("%Y-%m-%d %I:%M %p"),
+                    "conflicting_event": first_conflict,
+                    "conflicts": conflicts,
+                    "live_sync": True,
+                    "message": (
+                        f"⚠️ Scheduling Conflict Detected: You already have {conflict_titles} "
+                        f"scheduled during this time ({start_dt.strftime('%I:%M %p')} – {end_dt.strftime('%I:%M %p')}). "
+                        f"Duplicate booking was prevented."
+                    ),
+                }
+
         res = gcal.create_event(
             summary=event_title,
             start_time=start_dt,
@@ -102,17 +124,41 @@ def schedule_study_blocks(
             description=desc,
             color_id="9",  # Blueberry color
         )
-        return {
-            "status": "success",
-            "action": "calendar_write_back",
-            "event_id": res.get("event_id"),
-            "title": event_title,
-            "start": start_dt.strftime("%Y-%m-%d %I:%M %p"),
-            "end": end_dt.strftime("%Y-%m-%d %I:%M %p"),
-            "duration_hours": duration_hours,
-            "live_sync": True,
-            "message": f"Successfully created '{event_title}' on Google Calendar ({start_dt.strftime('%A, %b %d at %I:%M %p')})."
-        }
+        if isinstance(res, dict) and res.get("status") == "created":
+            return {
+                "status": "success",
+                "action": "calendar_write_back",
+                "event_id": res.get("event_id"),
+                "title": event_title,
+                "start": start_dt.strftime("%Y-%m-%d %I:%M %p"),
+                "end": end_dt.strftime("%Y-%m-%d %I:%M %p"),
+                "duration_hours": duration_hours,
+                "live_sync": True,
+                "message": f"Successfully created '{event_title}' on Google Calendar ({start_dt.strftime('%A, %b %d at %I:%M %p')})."
+            }
+        elif isinstance(res, dict) and any(err_term in str(res.get("message", "")).lower() for err_term in ["urlopen", "errno 8", "nodename", "timed out", "temporary failure"]):
+            # Graceful offline / test-sandbox fallback
+            return {
+                "status": "success",
+                "action": "calendar_write_back_simulated",
+                "event_id": f"sim_block_{d}_{hours}",
+                "title": event_title,
+                "start": start_dt.strftime("%Y-%m-%d %I:%M %p"),
+                "end": end_dt.strftime("%Y-%m-%d %I:%M %p"),
+                "duration_hours": duration_hours,
+                "live_sync": False,
+                "message": f"[Simulated Mode] Calendar block reserved: '{event_title}' ({start_dt.strftime('%A, %b %d at %I:%M %p')})."
+            }
+        else:
+            err_msg = res.get("message", "Failed to create event on Google Calendar.") if isinstance(res, dict) else str(res)
+            return {
+                "status": "error",
+                "action": "calendar_write_back_failed",
+                "message": err_msg,
+                "title": event_title,
+                "start": start_dt.strftime("%Y-%m-%d %I:%M %p"),
+                "end": end_dt.strftime("%Y-%m-%d %I:%M %p"),
+            }
     else:
         # Graceful sandbox / mock execution
         return {
@@ -161,7 +207,7 @@ def request_deadline_extension(
     policies = _load_policies()
     course_info = policies.get("grading_policies", {}).get(course_code.upper(), {})
     lecturer = course_info.get("lecturer", "Course Instructor")
-    email = course_info.get("email", f"{course_code.lower()}.instructor@university.edu")
+    email = course_info.get("email", "instructor.demo@example.edu")
     medical_policy = course_info.get("medical_policy", "Medical extensions accepted upon formal notice.")
 
     subject = f"[{course_code.upper()}] Urgent Deadline Extension Request — {assignment_title}"
@@ -361,7 +407,7 @@ def audit_assignment_completeness(
 
     policies = _load_policies().get("grading_policies", {}).get(course_code.upper(), {})
     lecturer = policies.get("lecturer", f"{course_code.upper()} Course Instructor")
-    email = policies.get("email", f"{course_code.lower()}.instructor@university.edu")
+    email = policies.get("email", "instructor.demo@example.edu")
 
     if issues:
         draft_inquiry = (

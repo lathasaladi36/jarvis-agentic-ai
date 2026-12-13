@@ -194,9 +194,11 @@ Urgent tasks count: 3
     # Section 3: The 5 Core Required Agent Behaviors
     # -------------------------------------------------------------
     cells.append(create_markdown_cell(
-"""## Section 3: Live Demonstration of the 5 Required Agent Behaviors
+"""## Section 3: [SIMULATED] Demonstration of the 5 Core Agent Behaviors
 
-We demonstrate the 5 core capabilities requested by the instructor:
+> **Label: `[SIMULATED]`** — These cells use `MockLLMProvider` and synthetic fixtures to deterministically test the `AgentLoop`, `ToolRegistry`, `AcademicVerifier`, and human-approval hooks without network credentials.
+
+We demonstrate the 5 core capabilities:
 * **Behavior 1**: Standard Autonomous ReAct Planning Loop.
 * **Behavior 2**: Changed Deadline Detection (Announcement vs. Assignment conflict).
 * **Behavior 3**: Scheduling Collision & Staggered Submission (Two 11:59 PM deadlines).
@@ -434,13 +436,14 @@ Iteration 3: [REASON] Final Answer produced after approval refusal.
     # Section 4: Academic Model Benchmark
     # -------------------------------------------------------------
     cells.append(create_markdown_cell(
-"""## Section 4: Academic Model Benchmark (Baseline LLM vs. Tuned JARVIS ReAct)
+"""## Section 4: [SIMULATED] Offline Workflow Smoke Test (`benchmark_academic_models.py`)
 
-To address the instructor's feedback that previous experiments used generic programming tasks, we execute our standardized **Academic Planning Benchmark** (`scripts/benchmark_academic_models.py`).
+> **Label: `[SIMULATED — NOT Empirical Model Evaluation]`** — In `--offline` mode, `scripts/benchmark_academic_models.py` uses scripted `MockLLMProvider` responses (`9.0/100` vs. `100.0/100`) solely as a deterministic regression check for the ReAct tools and verifier.
+> **For REAL Pretrained vs. Student-Trained LoRA model evaluation on held-out test cases, see Section 9 and run `python3 training/evaluate_models.py`.**
 
-### **Evaluation Setup**
-* **Pretrained Baseline Model**: Standard LLM zero-shot direct prompt without tool access or verification.
-* **Tuned JARVIS ReAct Agent**: LLM + ReAct Prompt + Tool Registry + Dual Academic Verifier.
+### **Smoke-Test Setup**
+* **Scripted Baseline Fixture**: Static zero-shot text fixture without tool access or verification.
+* **Scripted JARVIS ReAct Fixture**: `MockLLMProvider` + Tool Registry + Dual Academic Verifier.
 * **Scenarios**:
   1. Standard Workload Prioritization
   2. Changed Deadline & Announcement Conflict
@@ -649,10 +652,10 @@ User Query: JARVIS, audit my Genesis10 for international student F-1 OPT and H-1
 - **Work Authorization Assessment:** 🟡 Visa Sponsorship Unspecified — Recruiter Inquiry Recommended...
 
 ========================================================================
-🛡️ [HUMAN-IN-THE-LOOP APPROVAL EXECUTED]:
+🛡️ [HUMAN-IN-THE-LOOP APPROVAL EXECUTED — SIMULATED MODE]:
    Action ID: ext_req_cs304_224400
-   Recipient: liam.chen@university.edu
-   Status:    ✅ Email successfully transmitted to liam.chen@university.edu via SMTP."""
+   Recipient: instructor.demo@example.edu
+   Status:    ✅ Anonymized approval dispatch simulated (live SMTP disabled without .env)."""
     cells.append(create_code_cell(code_scenarios, [make_stream_output(out_scenarios)]))
 
     # -------------------------------------------------------------
@@ -686,25 +689,50 @@ streamlit run ui/app.py
     ))
 
     # -------------------------------------------------------------
-    # Section 8: Individual Team Contributions
+    # Section 8: Student-Trained LoRA Pipeline & Real Evaluation
     # -------------------------------------------------------------
     cells.append(create_markdown_cell(
-"""## Section 8: Individual Team Contributions
+"""## Section 8: Student-Trained LoRA Fine-Tuning & Real Pretrained-vs-Trained Evaluation
 
-As explicitly requested by the professor, both team members contributed to core implementation, testing, and evaluation:
+To satisfy the model-training requirement with real weight updates and real inference metrics:
 
-| Contributor | Implemented Modules & Functions | Tests & Evaluation Developed | Model Experiments & Documentation |
+1. **Strictly Disjoint Dataset Splits (`training/generate_training_data.py`)**:
+   - Generates `data/training/train.jsonl` (300 examples), `val.jsonl` (50 examples), and `test.jsonl` (60 examples) across all 5 academic scenarios using disjoint course codes, titles, students, and date windows (MD5 leakage check passed).
+2. **PEFT LoRA Training (`training/train_lora.py` & `JARVIS_LoRA_Training_Colab.ipynb`)**:
+   - Fine-tunes `Qwen/Qwen2.5-1.5B-Instruct` with LoRA (`r=16`, `lora_alpha=32`, `lr=2e-4`, `epochs=3`, `seed=42`), computing loss exclusively on assistant ReAct completions.
+   - Saves adapter weights (`models/jarvis_lora_adapter/`), hyperparameters (`training_config.json`), metrics (`logs/training_metrics.json`), and loss plot (`logs/training_loss_curve.png`).
+3. **Real Pretrained vs. Student-Trained Inference (`training/evaluate_models.py`)**:
+   - Runs deterministic (`temperature=0.0`, no mocks) inference on all 60 held-out `test.jsonl` cases for both the unmodified Pretrained base model and the Student-Trained LoRA adapter.
+   - Grades format validity, exact tool selection, task grounding, deduplication, and safe refusal on missing data (`logs/real_model_comparison.json`).
+
+### **Verified Real Colab T4 Results (`Qwen/Qwen2.5-1.5B-Instruct`, `333.97s`)**
+- **Validation Loss:** `1.6910` (Epoch 0) → `0.5527` (Ep 1) → `0.1460` (Ep 2) → **`0.1065`** (Ep 3)
+- **Pretrained Base (60 unseen cases):** `43.02 / 100` composite (`11.67%` format, `56.67%` action accuracy, `36.67%` grounding)
+- **Student-Trained LoRA (60 unseen cases):** **`95.28 / 100`** composite (`100.0%` format, `95.00%` action accuracy, `86.67%` grounding)
+- **Per-Scenario LoRA Composite Scores:** Changed Deadlines `100.0`, Deadline Collisions `100.0`, Standard Prioritization `99.03`, Missing Info Recovery `97.08`, Duplicate Deduplication `80.31`
+- **Live `AgentLoop --provider lora` Trace:** `logs/session_20261212_221557.jsonl` (38 logged entries, 89.6s)
+- **Executed Colab Notebook & PDF:** `JARVIS_LoRA_Training_Colab.ipynb` and `JARVIS_LoRA_Training_Colab_Results.pdf`
+"""
+    ))
+
+    # -------------------------------------------------------------
+    # Section 9: Individual Team Contributions
+    # -------------------------------------------------------------
+    cells.append(create_markdown_cell(
+"""## Section 9: Individual Team Contributions
+
+| Contributor | Implemented Modules & Functions | Tests & Evaluation Developed | Experiments & Documentation |
 | :--- | :--- | :--- | :--- |
-| **Madhavi** | • ReAct Agent Loop (`jarvis/agent/loop.py`)<br>• Academic Verifier (`jarvis/agent/academic_verifier.py`)<br>• Pydantic Schemas (`jarvis/data/schema.py`)<br>• Tool Registry (`jarvis/tools/registry.py`)<br>• Google OAuth Flow (`jarvis/auth/oauth_flow.py`) | • Agent Edge-Case Tests (`test_phase5_agent.py`)<br>• OAuth Token Refresh Tests (`test_google_oauth_refresh.py`)<br>• Changed Deadline & Collision Verifier Suites | • Prompt engineering for ReAct tool formatting<br>• Academic benchmark design (`benchmark_academic_models.py`)<br>• Demonstration Notebook (`JARVIS_Academic_Demonstration.ipynb`) |
-| **Mohammad** | • Academic Tools (`jarvis/tools/assignment_tools.py`)<br>• Deadline Urgency Tools (`jarvis/tools/deadline_tools.py`)<br>• Calendar Adapter & Tools (`jarvis/tools/calendar_tools.py`)<br>• Priority Formula Calculation (`Assignment.priority_score`)<br>• Daily Digest Service (`jarvis/digest/service.py`) | • Daily Digest Scheduler Tests (`test_daily_digest.py`)<br>• Inbox Query & Duplicate Prevention Tests<br>• Moodle Adapter Tests (`test_moodle_adapter.py`) | • Baseline vs. Agent metric formulation<br>• Token count, latency, and duration profiling<br>• Project Increment reports and slide preparation |
+| **Madhavi** | • Security, Config & Auth (`config.py`, `jarvis/auth/`)<br>• LLM Router & `LocalLoRAProvider` (`jarvis/llm/client.py`, `prompts.py`)<br>• Tool Registry & Core Tools (`jarvis/tools/registry.py`, `assignment_tools.py`, `deadline_tools.py`)<br>• ReAct Agent Loop, Planner, Verifier & ActionLog (`jarvis/agent/loop.py`, `planner.py`, `verifier.py`, `jarvis/logging/action_log.py`)<br>• LoRA Pipeline (`training/generate_training_data.py`, `train_lora.py`, `evaluate_models.py`) | • `tests/test_phase5_agent.py`<br>• `tests/test_google_oauth_refresh.py`<br>• `tests/test_training_pipeline.py`<br>• Real Pretrained vs. LoRA Evaluation Harness | • Disjoint Train/Val/Test split design & leakage checks<br>• Colab T4 LoRA Notebook (`JARVIS_LoRA_Training_Colab.ipynb`)<br>• Secret anonymization & resubmission cleanup |
+| **Mohammad** *(confirm details when reachable)* | • Conversational Agent & Decision Tools (`jarvis/agent/conversational_agent.py`, `academic_decision_tools.py`)<br>• Daily Digest & Calendar Sync (`jarvis/digest/`, `jarvis/adapters/`, `scripts/run_daily_digest.py`)<br>• Streamlit Dashboard (`ui/app.py`) | • `tests/test_daily_digest.py`<br>• `tests/test_academic_decision_tools.py`<br>• `tests/test_conversational_agent.py`<br>• `tests/test_moodle_adapter.py` | • Synthetic scenario data extensions & academic policies<br>• Dashboard UI & live demonstration workflows |
 
 ---
 
-### **Verification Command**
-To independently verify all tests from a clean environment:
+### **Verification Commands**
 ```bash
 python3 -m unittest discover -s tests -v
-python3 scripts/benchmark_academic_models.py --offline
+python3 training/generate_training_data.py
+python3 training/train_lora.py --dry-run
 ```
 """
     ))

@@ -105,25 +105,32 @@ class GoogleCalendarAdapter:
             return {"status": "error", "message": str(e)}
 
     def get_today_events(self) -> dict:
-        """Fetch all events scheduled for today."""
+        """Fetch all events scheduled for today in the user's configured timezone."""
         guard = self._check_availability()
         if guard:
             return guard
 
         try:
-            today_start = datetime.combine(date.today(), datetime.min.time()).isoformat() + "Z"
-            today_end   = datetime.combine(date.today(), datetime.max.time()).isoformat() + "Z"
-            endpoint    = (
+            from zoneinfo import ZoneInfo
+            import urllib.parse
+            local_tz = ZoneInfo(config.DIGEST_TIMEZONE)
+            today = date.today()
+            today_start_dt = datetime(today.year, today.month, today.day, 0, 0, 0, tzinfo=local_tz)
+            today_end_dt = datetime(today.year, today.month, today.day, 23, 59, 59, tzinfo=local_tz)
+
+            time_min = urllib.parse.quote(today_start_dt.isoformat())
+            time_max = urllib.parse.quote(today_end_dt.isoformat())
+            endpoint = (
                 f"calendars/{self.PRIMARY_CALENDAR}/events"
-                f"?timeMin={today_start}&timeMax={today_end}"
+                f"?timeMin={time_min}&timeMax={time_max}"
                 f"&singleEvents=true&orderBy=startTime"
             )
             result = self._api_get(endpoint)
-            items  = result.get("items", [])
+            items = result.get("items", [])
             return {
                 "status": "success",
-                "date":   date.today().isoformat(),
-                "count":  len(items),
+                "date": today.isoformat(),
+                "count": len(items),
                 "events": [self._format_event(e) for e in items],
             }
         except Exception as e:
@@ -212,6 +219,50 @@ class GoogleCalendarAdapter:
             }
         except Exception as e:
             return {"status": "error", "message": str(e)}
+
+    def get_conflicts(
+        self,
+        start_time: datetime,
+        end_time: datetime,
+        calendar_id: str = PRIMARY_CALENDAR,
+    ) -> list:
+        """
+        Check for any existing calendar events that overlap with [start_time, end_time].
+        Returns a list of conflicting formatted event dicts.
+        """
+        guard = self._check_availability()
+        if guard:
+            return []
+
+        try:
+            import urllib.parse
+            t_min = urllib.parse.quote(start_time.isoformat())
+            t_max = urllib.parse.quote(end_time.isoformat())
+            endpoint = (
+                f"calendars/{calendar_id}/events"
+                f"?timeMin={t_min}&timeMax={t_max}"
+                f"&singleEvents=true&orderBy=startTime"
+            )
+            result = self._api_get(endpoint)
+            items = result.get("items", [])
+            conflicts = []
+            for item in items:
+                if item.get("status") == "cancelled":
+                    continue
+                st_raw = item.get("start", {}).get("dateTime")
+                en_raw = item.get("end", {}).get("dateTime")
+                if st_raw and en_raw:
+                    ev_st = datetime.fromisoformat(st_raw)
+                    ev_en = datetime.fromisoformat(en_raw)
+                    # Two intervals [ev_st, ev_en] and [start_time, end_time] overlap if:
+                    if ev_st < end_time and ev_en > start_time:
+                        conflicts.append(self._format_event(item))
+                elif item.get("start", {}).get("date"):
+                    # All-day event on same date
+                    conflicts.append(self._format_event(item))
+            return conflicts
+        except Exception:
+            return []
 
     # ── Free Slot Detection ───────────────────────────────────────────
 

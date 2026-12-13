@@ -71,7 +71,7 @@ def run_demo():
     course = Course(
         course_id="CS301", name="Theory of Computation", code="CS301", lecturer="Dr. Turing", credits=15, semester="Fall 2026"
     )
-    profile = StudentProfile(student_id="S101", name="Alex Johnson", email="alex@university.edu")
+    profile = StudentProfile(student_id="S101", name="Alex Johnson", email="student.demo@example.edu")
     ctx = AcademicContext([course], [assignment], [announcement], profile)
 
     print("\n1️⃣  ASSIGNMENT RECORD IN DATABASE:")

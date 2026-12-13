@@ -429,13 +429,28 @@ class ConversationalAgent:
                 "observation": obs,
             })
 
-            final_reply = (
-                f"You got it! I have scheduled your study session on your **Google Calendar** for **{obs.get('start')} – {obs.get('end')}** ({duration} hrs).\n\n"
-                f"- **Event Name:** `{obs.get('title')}`\n"
-                f"- **Time Slot:** {obs.get('start')} – {obs.get('end')}\n"
-                f"- **Calendar Sync:** {'✅ Live on Google Calendar' if obs.get('live_sync') else '⚡ Simulated Actuation'}\n\n"
-                f"You are all set for tomorrow morning! Let me know if you want to adjust the timing or reserve another block."
-            )
+            if obs.get("status") == "conflict_prevented":
+                final_reply = (
+                    f"⚠️ **Scheduling Conflict Detected**\n\n"
+                    f"I did not create a duplicate event because your calendar already has a conflicting session during this window:\n\n"
+                    f"- **Existing Event:** `{obs.get('conflicting_event')}`\n"
+                    f"- **Requested Slot:** {obs.get('start')} – {obs.get('end')}\n"
+                    f"- **Requested Block:** `{obs.get('title')}`\n\n"
+                    f"Your existing schedule is protected and no duplicate was added. Let me know if you would like me to find a different free slot!"
+                )
+            elif obs.get("status") == "error":
+                final_reply = (
+                    f"❌ **Calendar Sync Error**\n\n"
+                    f"Could not schedule the study session: {obs.get('message', 'Unknown calendar error')}."
+                )
+            else:
+                final_reply = (
+                    f"You got it! I have scheduled your study session on your **Google Calendar** for **{obs.get('start')} – {obs.get('end')}** ({duration} hrs).\n\n"
+                    f"- **Event Name:** `{obs.get('title')}`\n"
+                    f"- **Time Slot:** {obs.get('start')} – {obs.get('end')}\n"
+                    f"- **Calendar Sync:** {'✅ Live on Google Calendar' if obs.get('live_sync') else '⚡ Simulated Actuation'}\n\n"
+                    f"You are all set! Let me know if you want to adjust the timing or reserve another block."
+                )
 
         # -------------------------------------------------------------
         # Scenario 4: Missing Assignment Info / Ambiguity Audit

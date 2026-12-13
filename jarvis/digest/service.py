@@ -827,9 +827,13 @@ class DailyDigestService:
                 schedule_events = []
                 for ev in res.get("events", []):
                     title = ev.get("title", "")
-                    if "📝" in title or ("[" in title and "]" in title) or "📢" in title or "ANNOUNCEMENT" in title:
+                    # Always include deep work and study blocks even if they contain course codes like [CS303]
+                    if any(marker in title for marker in ["🎯", "Deep Work", "Study Session", "Study Block"]):
+                        schedule_events.append(ev)
+                    elif "📝" in title or ("[" in title and "]" in title) or "📢" in title or "ANNOUNCEMENT" in title:
                         continue
-                    schedule_events.append(ev)
+                    else:
+                        schedule_events.append(ev)
                 return schedule_events
         except Exception as exc:
             logger.warning("Could not collect Google Calendar events: %s", exc)

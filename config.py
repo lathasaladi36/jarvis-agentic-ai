@@ -106,6 +106,10 @@ class JarvisConfig:
     GEMINI_API_KEY: str
     GEMINI_MODEL: str
 
+    # ── Student-Trained LoRA Adapter (Local Open-Weights LLM) ─────────
+    LORA_BASE_MODEL: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    LORA_ADAPTER_PATH: str = "./models/jarvis_lora_adapter"
+
     # ── Derived helpers ──────────────────────────────────────────────
     @property
     def is_gemini_primary(self) -> bool:
@@ -256,6 +260,10 @@ config = JarvisConfig(
     # ── Gemini ───────────────────────────────────────────────────
     GEMINI_API_KEY=_resolve_secret("GEMINI_API_KEY"),
     GEMINI_MODEL=_get("GEMINI_MODEL", "gemini-1.5-flash"),
+
+    # ── Student-Trained LoRA Adapter ─────────────────────────────
+    LORA_BASE_MODEL=_get("LORA_BASE_MODEL", "Qwen/Qwen2.5-1.5B-Instruct"),
+    LORA_ADAPTER_PATH=_get("LORA_ADAPTER_PATH", "./models/jarvis_lora_adapter"),
 )
 
 

@@ -4,7 +4,7 @@
     "CS301": {
       "course_name": "Theory of Computation",
       "lecturer": "Dr. Elena Marchetti",
-      "email": "elena.marchetti@university.edu",
+      "email": "cs301.instructor@example.edu",
       "weights": {
         "final_exam": 0.40,
         "midterm_exam": 0.25,
@@ -17,7 +17,7 @@
     "CS302": {
       "course_name": "Algorithms & Data Structures",
       "lecturer": "Prof. James Okafor",
-      "email": "james.okafor@university.edu",
+      "email": "cs302.instructor@example.edu",
       "weights": {
         "final_project": 0.35,
         "midterm_exam": 0.30,
@@ -30,7 +30,7 @@
     "CS303": {
       "course_name": "Operating Systems",
       "lecturer": "Dr. Priya Nair",
-      "email": "priya.nair@university.edu",
+      "email": "cs303.instructor@example.edu",
       "weights": {
         "final_exam": 0.35,
         "kernel_project": 0.35,
@@ -43,7 +43,7 @@
     "CS304": {
       "course_name": "Software Engineering",
       "lecturer": "Dr. Liam Chen",
-      "email": "liam.chen@university.edu",
+      "email": "cs304.instructor@example.edu",
       "weights": {
         "capstone_project": 0.45,
         "sprint_milestones": 0.30,
@@ -56,7 +56,7 @@
     "CS305": {
       "course_name": "Database Systems",
       "lecturer": "Prof. Sara Kowalski",
-      "email": "sara.kowalski@university.edu",
+      "email": "cs305.instructor@example.edu",
       "weights": {
         "final_exam": 0.30,
         "sql_project": 0.30,

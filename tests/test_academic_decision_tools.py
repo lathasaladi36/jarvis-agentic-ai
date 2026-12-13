@@ -28,6 +28,27 @@ class TestAcademicDecisionTools(unittest.TestCase):
         self.assertIn("CS303", res["title"])
         self.assertEqual(res["duration_hours"], 2.5)
 
+    def test_schedule_study_blocks_collision_detection(self):
+        from unittest.mock import patch
+        mock_conflict = [{
+            "id": "conf_123",
+            "title": "🎯 Deep Work: Study Session: Operating Systems [CS303]",
+            "start": "2026-11-13T14:00:00-06:00",
+            "end": "2026-11-13T16:00:00-06:00",
+        }]
+        with patch("jarvis.adapters.gcal_adapter.gcal.is_available", return_value=True):
+            with patch("jarvis.adapters.gcal_adapter.gcal.get_conflicts", return_value=mock_conflict):
+                res = schedule_study_blocks(
+                    title="Operating Systems Study Block",
+                    target_date="2026-11-13",
+                    start_hour=14.0,
+                    duration_hours=2.0,
+                    course_code="CS303"
+                )
+                self.assertEqual(res["status"], "conflict_prevented")
+                self.assertIn("Duplicate booking was prevented", res["message"])
+                self.assertEqual(res["conflicting_event"], mock_conflict[0]["title"])
+
     # 2. Human-in-the-Loop: Extension Request
     def test_request_deadline_extension_requires_approval(self):
         res = request_deadline_extension(
@@ -48,12 +69,12 @@ class TestAcademicDecisionTools(unittest.TestCase):
         res = execute_approved_action(
             action_id="ext_req_001",
             action_type="email_professor",
-            recipient="liam.chen@university.edu",
+            recipient="instructor.demo@example.edu",
             subject="Extension Request",
             body="Dear Dr. Chen...",
         )
         self.assertIn(res["status"], {"executed", "simulation_executed"})
-        self.assertEqual(res["recipient"], "liam.chen@university.edu")
+        self.assertEqual(res["recipient"], "instructor.demo@example.edu")
 
     # 4. Knapsack Optimization
     def test_optimize_finals_knapsack(self):

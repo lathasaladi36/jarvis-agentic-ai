@@ -21,6 +21,7 @@ Usage:
     print(f"Engine used: {response.engine}")
 """
 
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -275,6 +276,148 @@ class OllamaFallbackClient:
 
 
 # ------------------------------------------------------------------ #
+#  Student-Trained Local LoRA Provider (Hugging Face + PEFT)
+# ------------------------------------------------------------------ #
+
+class LocalLoRAProvider:
+    """
+    Runs real local/Colab inference with an open-weights base model and
+    an optional student-trained PEFT LoRA adapter.
+
+    Supports both:
+        use_adapter=False -> unmodified pretrained baseline model
+        use_adapter=True  -> student-trained JARVIS LoRA model
+    """
+
+    def __init__(
+        self,
+        base_model: Optional[str] = None,
+        adapter_dir: Optional[str] = None,
+        use_adapter: bool = True,
+        max_new_tokens: int = 512,
+    ):
+        self.base_model = base_model or config.LORA_BASE_MODEL
+        self.adapter_dir = adapter_dir or config.LORA_ADAPTER_PATH
+        self.use_adapter = use_adapter
+        self.max_new_tokens = max_new_tokens
+        self._tokenizer = None
+        self._model = None
+        self._device = None
+
+    def is_available(self) -> bool:
+        """Return True if adapter path exists (when required) and ML libs are importable."""
+        try:
+            import torch  # noqa: F401
+            import transformers  # noqa: F401
+            if self.use_adapter:
+                import peft  # noqa: F401
+                from pathlib import Path
+                return Path(self.adapter_dir).exists()
+            return True
+        except ImportError:
+            return False
+
+    def _load(self) -> None:
+        if self._model is not None and self._tokenizer is not None:
+            return
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        if torch.cuda.is_available():
+            self._device = "cuda"
+            dtype = torch.float16
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            self._device = "mps"
+            dtype = torch.float16
+        else:
+            self._device = "cpu"
+            dtype = torch.float32
+
+        tok_source = (
+            self.adapter_dir
+            if (self.use_adapter and os.path.exists(os.path.join(self.adapter_dir, "tokenizer_config.json")))
+            else self.base_model
+        )
+        self._tokenizer = AutoTokenizer.from_pretrained(tok_source)
+        if self._tokenizer.pad_token is None:
+            self._tokenizer.pad_token = self._tokenizer.eos_token
+
+        base = AutoModelForCausalLM.from_pretrained(
+            self.base_model,
+            torch_dtype=dtype,
+            device_map="auto" if self._device == "cuda" else None,
+        )
+        if self._device != "cuda":
+            base = base.to(self._device)
+
+        if self.use_adapter:
+            adapter_cfg = os.path.join(self.adapter_dir, "adapter_config.json")
+            if not os.path.exists(adapter_cfg):
+                raise FileNotFoundError(
+                    f"Local LoRA adapter not found at '{adapter_cfg}'. "
+                    "Run training/train_lora.py first."
+                )
+            from peft import PeftModel
+            self._model = PeftModel.from_pretrained(base, self.adapter_dir)
+        else:
+            self._model = base
+        self._model.eval()
+
+    def chat(
+        self,
+        messages: list[dict],
+        tools: Optional[list[dict]] = None,
+        temperature: float = 0.0,
+        force_engine: Optional[str] = None,
+    ) -> LLMResponse:
+        """Run deterministic or sampled inference on normalized chat messages."""
+        import torch
+
+        self._load()
+        norm_messages = []
+        for msg in messages:
+            role = "user" if msg["role"] == "tool" else msg["role"]
+            norm_messages.append({"role": role, "content": msg["content"]})
+
+        prompt_text = self._tokenizer.apply_chat_template(
+            norm_messages, tokenize=False, add_generation_prompt=True
+        )
+        inputs = self._tokenizer(prompt_text, return_tensors="pt")
+        target_device = next(self._model.parameters()).device
+        inputs = {k: v.to(target_device) for k, v in inputs.items()}
+
+        gen_kwargs = {
+            "max_new_tokens": self.max_new_tokens,
+            "pad_token_id": self._tokenizer.pad_token_id,
+            "eos_token_id": self._tokenizer.eos_token_id,
+        }
+        if temperature and temperature > 0:
+            gen_kwargs["do_sample"] = True
+            gen_kwargs["temperature"] = temperature
+        else:
+            gen_kwargs["do_sample"] = False
+
+        t0 = time.time()
+        with torch.no_grad():
+            outputs = self._model.generate(**inputs, **gen_kwargs)
+        duration_ms = (time.time() - t0) * 1000
+
+        prompt_len = inputs["input_ids"].shape[1]
+        gen_ids = outputs[0][prompt_len:]
+        reply = self._tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
+
+        return LLMResponse(
+            content=reply,
+            engine="lora" if self.use_adapter else "pretrained_local",
+            model=f"{self.base_model}+lora" if self.use_adapter else self.base_model,
+            prompt_tokens=int(prompt_len),
+            response_tokens=int(len(gen_ids)),
+            total_tokens=int(prompt_len + len(gen_ids)),
+            duration_ms=duration_ms,
+        )
+
+
+# ------------------------------------------------------------------ #
 #  Unified JARVIS LLM Client
 # ------------------------------------------------------------------ #
 
@@ -282,14 +425,15 @@ class JARVISLLMClient:
     """
     The single LLM entry point for all of JARVIS.
 
-    Routes requests to Gemini (primary) or Ollama (fallback)
-    based on config. Never crashes the agent — always returns
-    an LLMResponse even on complete failure.
+    Routes requests to Gemini (primary), student-trained LoRA ('lora'),
+    or Ollama (fallback) based on config. Never crashes the agent — always
+    returns an LLMResponse even on complete failure.
     """
 
     def __init__(self):
         self._gemini = GeminiClient()
         self._ollama = OllamaFallbackClient()
+        self._lora   = LocalLoRAProvider(use_adapter=True)
 
     def ping(self) -> dict:
         """Check which engines are available right now."""
@@ -344,6 +488,12 @@ class JARVISLLMClient:
             if config.LLM_FALLBACK_ENABLED:
                 print("[LLMClient] 🔄 Falling back to Ollama...")
                 return self._try_ollama(messages, tools, temperature)
+
+        # ── Student-trained LoRA adapter ──────────────────────────────
+        elif engine == "lora":
+            if self._lora.is_available():
+                return self._lora.chat(messages, tools, temperature)
+            print("[LLMClient] ⚠️  LoRA adapter or transformers/peft not available.")
 
         # ── Ollama forced or as primary ───────────────────────────────
         elif engine == "ollama":

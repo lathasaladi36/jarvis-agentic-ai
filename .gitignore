@@ -35,14 +35,28 @@ env/
 .Python
 
 # --------------------------
-# Data (may contain personal info)
+# Data & Logs (keep personal state ignored; allow sanitized LoRA eval artifacts)
 # --------------------------
 data/raw/
-logs/
+logs/*
+!logs/training_metrics.json
+!logs/training_loss_curve.png
+!logs/real_model_comparison.json
+!logs/real_model_predictions.jsonl
+!logs/pretrained_vs_lora_comparison.png
+!logs/session_20261212_221557.jsonl
 *.log
 
-# Local Word reports and resume examples may contain personal information.
+# Local Word reports, slides, speaker notes, videos, and extracted bundles
 *.docx
+*.pptx
+~$*
+*.mp4
+presentation_notes.html
+PRESENTATION_SPEAKER_NOTES.md
+comparison_snips/
+JARVIS_Submission_Clean/
+JARVIS_for_Colab/
 
 # --------------------------
 # Testing & Coverage
@@ -68,6 +82,8 @@ Thumbs.db
 .ipynb_checkpoints/
 *.ipynb
 !JARVIS_Academic_Demonstration.ipynb
+!JARVIS_LoRA_Training_Colab.ipynb
+training/JARVIS_LoRA_Training_Colab.ipynb
 
 # --------------------------
 # Distribution / Packaging

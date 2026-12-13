@@ -17,17 +17,40 @@ streamlit run ui/app.py
 ```
 *(Opens the browser-based chat interface at `http://localhost:8501` featuring live ReAct thought traces, one-click scenario triggers, and Human-in-the-Loop email approval cards).*
 
-### 3. Run All Unit Tests (Offline, ~0.15s)
+### 3. Run All Unit Tests (Offline, Zero Credentials)
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-*(All 44 unit tests pass independently without requiring credentials or network access).*
+*(Runs all unit tests including LoRA data-split leakage checks, scoring logic, ReAct agent loop, daily digest, and OAuth refresh tests without requiring credentials or network access).*
 
-### 4. Run Academic Model Evaluation Benchmark (Baseline vs. JARVIS Agent)
+### 4. Student-Trained LoRA Pipeline & Real Evaluation
+```bash
+# 1. Generate strictly disjoint train (300) / val (50) / test (60) ReAct splits
+python3 training/generate_training_data.py
+
+# 2. Fine-tune Qwen/Qwen2.5-1.5B-Instruct with PEFT LoRA (run locally or via JARVIS_LoRA_Training_Colab.ipynb on free Colab T4)
+python3 training/train_lora.py --base-model Qwen/Qwen2.5-1.5B-Instruct --epochs 3
+
+# 3. Compare unmodified Pretrained Base Model vs. Student-Trained LoRA Adapter on test.jsonl
+python3 training/evaluate_models.py --base-model Qwen/Qwen2.5-1.5B-Instruct --adapter-dir models/jarvis_lora_adapter
+```
+
+#### Verified Real Colab T4 Results (`Qwen/Qwen2.5-1.5B-Instruct`, `r=16, alpha=32`, `0.2815%` trainable params, `333.97s`)
+- **Validation Loss Convergence ([`logs/training_metrics.json`](logs/training_metrics.json)):** `1.6910` (Epoch 0) → `0.5527` (Epoch 1) → `0.1460` (Epoch 2) → **`0.1065`** (Epoch 3)
+- **Held-Out 60-Case Comparison ([`logs/real_model_comparison.json`](logs/real_model_comparison.json), `is_simulated: false`):**
+
+| Model (60 Unseen Test Cases) | Format Validity | Tool / Action Accuracy | Task Grounding | Composite Score |
+| :--- | :---: | :---: | :---: | :---: |
+| **Pretrained Base (`Qwen2.5-1.5B-Instruct`)** | `11.67%` | `56.67%` | `36.67%` | `43.02 / 100` |
+| **Student-Trained JARVIS LoRA (`models/jarvis_lora_adapter`)** | **`100.0%`** | **`95.00%`** | **`86.67%`** | **`95.28 / 100`** |
+
+- **Saved Evidence:** [`models/jarvis_lora_adapter/`](models/jarvis_lora_adapter), [`logs/training_loss_curve.png`](logs/training_loss_curve.png), [`logs/pretrained_vs_lora_comparison.png`](logs/pretrained_vs_lora_comparison.png), [`logs/real_model_predictions.jsonl`](logs/real_model_predictions.jsonl), [`logs/session_20261212_221557.jsonl`](logs/session_20261212_221557.jsonl), and [`JARVIS_LoRA_Training_Colab_Results.pdf`](JARVIS_LoRA_Training_Colab_Results.pdf).
+
+### 5. [SIMULATED] Offline Workflow Smoke Test
 ```bash
 python3 scripts/benchmark_academic_models.py --offline
 ```
-*(Runs the 5 standardized academic scenarios and prints the side-by-side scorecard).*
+*(Runs scripted `MockLLMProvider` fixtures strictly to verify tool/verifier wiring — NOT an empirical model evaluation).*
 
 ---
 
@@ -186,17 +209,36 @@ OAuth consent includes Gmail read-only, Gmail send/compose, and Classroom read-o
 
 ---
 
-## 🔌 Integrations
+## 🔌 Integrations & Credential Requirements
 
-Adapters are preserved. Offline agent and digest tests use mocks and synthetic fixtures, so they need no account access. The live daily digest requires Google OAuth credentials and your approval; Adzuna API credentials are optional when JARVIS reads Adzuna alerts from Gmail.
+Adapters, tests, LoRA training, and synthetic workflows run **without any API keys or user credentials**. Only live external integrations require populating `.env` from `.env.example`:
 
-| Service | Auth Type | Status |
+| Service | Credential Variables in `.env` | Required for Offline/Training? | Mode Label |
+|---|---|---|---|
+| **Synthetic Data & Unit Tests** | None | Core default | `[Simulated / Offline]` |
+| **Student-Trained LoRA (`Qwen2.5`)** | None (open-weights Hugging Face model) | Core training & evaluation | `[Live Local / Colab Inference]` |
+| **Ollama Local LLM (Optional)** | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Optional local fallback | `[Live Local]` |
+| **Gemini API** | `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional live cloud LLM | `[Live API]` |
+| **Gmail & Daily Digest** | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` (OAuth) or `GMAIL_ADDRESS`, `GMAIL_IMAP_PASSWORD` (IMAP/SMTP) | Optional live email | `[Live API]` |
+| **Google Calendar** | `token.json` via `python -m jarvis.auth.oauth_flow` | Optional live calendar sync; falls back to simulated block booking | `[Live API]` / `[Simulated Fallback]` |
+| **Google Classroom** | `GCLASSROOM_CLIENT_ID`, `GCLASSROOM_CLIENT_SECRET` | Optional live course ingestion | `[Live API]` |
+| **Adzuna Jobs API** | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Optional live search; reads synthetic or Gmail alerts otherwise | `[Live API]` / `[Simulated Fallback]` |
+
+---
+
+## 🧪 Simulated vs. Live Workflow Distinction
+
+- **`[Simulated]`**: `scripts/run_jarvis.py --provider mock`, `scripts/benchmark_academic_models.py --offline`, `tests/`, and `ui/app.py` calendar/email actions when `token.json` / `.env` are not configured.
+- **`[Live]`**: `training/train_lora.py`, `training/evaluate_models.py`, `scripts/run_jarvis.py --provider lora` (real open-weights inference), and Gmail/Calendar/Gemini workflows when valid credentials are supplied in `.env`.
+
+---
+
+## 👥 Team Contributions
+
+| Contributor | Modules & Functions | Tests & Experiments |
 |---|---|---|
-| Google Calendar | OAuth 2.0 | ✅ Active; live calendar synchronization & study block actuation |
-| Gmail (Inbox Read + Digest Send) | OAuth 2.0 / IMAP & SMTP | ✅ Active; automated morning digest & recruiter inquiry drafts |
-| Google Classroom | OAuth 2.0 | ✅ Active; read-only course and assignment ingestion |
-| Adzuna Job Alerts | Gmail / Feed | ✅ Active; career alert matching & F-1/H-1B visa policy audits |
-| Gemini API | API Key | ✅ Active; primary LLM reasoning & ReAct agent provider |
+| **Madhavi** | `config.py`, `.env.example`, `jarvis/auth/` (`oauth_flow.py`, `session_manager.py`), `jarvis/llm/` (`client.py` incl. `LocalLoRAProvider`, `prompts.py`, `comparator.py`), `jarvis/tools/registry.py`, `assignment_tools.py`, `deadline_tools.py`, `jarvis/agent/loop.py`, `planner.py`, `verifier.py`, `academic_verifier.py`, `jarvis/logging/action_log.py`, `training/` (`generate_training_data.py`, `train_lora.py`, `evaluate_models.py`), `JARVIS_LoRA_Training_Colab.ipynb` | `tests/test_phase5_agent.py`, `tests/test_google_oauth_refresh.py`, `tests/test_training_pipeline.py`, LoRA fine-tuning & Pretrained-vs-LoRA evaluation pipeline, credential anonymization & resubmission cleanup |
+| **Mohammad** *(to be confirmed when reachable)* | `jarvis/agent/conversational_agent.py`, `jarvis/tools/academic_decision_tools.py`, `jarvis/digest/` (`service.py`, `scheduler.py`), `jarvis/adapters/`, `scripts/run_daily_digest.py`, `scripts/sync_assignments_to_calendar.py`, `ui/app.py` | `tests/test_daily_digest.py`, `tests/test_academic_decision_tools.py`, `tests/test_conversational_agent.py`, `tests/test_moodle_adapter.py`, Streamlit UI & calendar actuation demos |
 
 ---
 

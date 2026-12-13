@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "splits": {
+    "train": {
+      "file": "data/training/train.jsonl",
+      "count": 300,
+      "scenarios": {
+        "changed_deadline": 60,
+        "missing_info_recovery": 60,
+        "deadline_collision": 60,
+        "duplicate_deduplication": 60,
+        "standard_prioritization": 60
+      }
+    },
+    "val": {
+      "file": "data/training/val.jsonl",
+      "count": 50,
+      "scenarios": {
+        "changed_deadline": 10,
+        "standard_prioritization": 10,
+        "missing_info_recovery": 10,
+        "deadline_collision": 10,
+        "duplicate_deduplication": 10
+      }
+    },
+    "test": {
+      "file": "data/training/test.jsonl",
+      "count": 60,
+      "scenarios": {
+        "changed_deadline": 12,
+        "deadline_collision": 12,
+        "missing_info_recovery": 12,
+        "duplicate_deduplication": 12,
+        "standard_prioritization": 12
+      }
+    }
+  },
+  "leakage_verified": true
+}

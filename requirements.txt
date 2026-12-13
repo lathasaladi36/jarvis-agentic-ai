@@ -1,65 +1,45 @@
 # ============================================================
 #  JARVIS — Python Dependencies
-#  Review this file before running: pip install -r requirements.txt
-#  Do NOT install until you have confirmed the list.
 # ============================================================
 
 # --------------------------
-# Core — Active Now
+# Core Application & LLM Routing
 # --------------------------
-google-generativeai>=0.7.0     # Gemini API (primary LLM — gemini-1.5-flash)
-ollama>=0.3.0                  # Ollama SDK (fallback LLM — llama3.2:3b)
+google-generativeai>=0.7.0     # Gemini API (optional live cloud LLM)
+ollama>=0.3.0                  # Ollama SDK (optional local LLM)
 pydantic>=2.0.0                # Data validation and schema models
 python-dotenv>=1.0.0           # .env file loading
+requests>=2.31.0               # HTTP client (Adzuna / Moodle)
 
 # --------------------------
-# Dataset
+# Dashboard & Visualization
 # --------------------------
-datasets>=2.20.0               # Hugging Face datasets (LyTOC)
-huggingface-hub>=0.23.0        # HuggingFace hub access
-
-# --------------------------
-# Utilities
-# --------------------------
-rich>=13.0.0                   # Beautiful terminal output & tables
-typer>=0.12.0                  # CLI argument parsing
+streamlit>=1.35.0              # Interactive Web Chatbot UI (ui/app.py)
+matplotlib>=3.8.0              # Training loss & evaluation charts
+rich>=13.0.0                   # Terminal tables & output
+typer>=0.12.0                  # CLI parsing
 python-dateutil>=2.9.0         # Flexible date parsing
+
+# --------------------------
+# Student-Trained LoRA Pipeline (training/ & LocalLoRAProvider)
+# --------------------------
+torch>=2.2.0                   # PyTorch backend (CUDA / Apple MPS / CPU)
+transformers>=4.44.0           # Open-weights LLM loading & tokenization
+peft>=0.12.0                   # LoRA adapter training & inference
+accelerate>=0.33.0             # Device placement & mixed-precision support
+datasets>=2.20.0               # Hugging Face datasets (LyTOC & JSONL)
+huggingface-hub>=0.23.0        # Hugging Face Hub access
+
+# --------------------------
+# Google Workspace OAuth 2.0 (Optional Live Integrations)
+# --------------------------
+google-auth>=2.29.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+google-api-python-client>=2.126.0
 
 # --------------------------
 # Testing
 # --------------------------
 pytest>=8.0.0
 pytest-cov>=5.0.0
-
-# --------------------------
-# Future — Gmail & Google Classroom (OAuth 2.0)
-# Uncomment when you are ready to connect Google services
-# --------------------------
-# google-auth>=2.29.0
-# google-auth-oauthlib>=1.2.0
-# google-auth-httplib2>=0.2.0
-# google-api-python-client>=2.126.0
-
-# --------------------------
-# Future — Adzuna Jobs (REST API)
-# Uncomment when you are ready to connect Adzuna
-# --------------------------
-# requests>=2.31.0
-
-# --------------------------
-# Future — Gemini API
-# Uncomment when you are ready to connect Gemini
-# --------------------------
-# google-generativeai>=0.7.0
-
-# --------------------------
-# Future — macOS Keychain (production secrets)
-# Uncomment when switching JARVIS_ENV=production
-# --------------------------
-# keyring>=25.0.0
-
-# --------------------------
-# Future — Google Cloud Secret Manager (cloud secrets)
-# Uncomment when switching JARVIS_ENV=cloud
-# --------------------------
-# google-cloud-secret-manager>=2.20.0

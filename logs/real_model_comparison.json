@@ -1,0 +1,101 @@
+{
+  "timestamp": "2026-12-12T22:15:55.140845",
+  "evaluation_mode": "real_inference_held_out_test",
+  "is_simulated": false,
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter_dir": "models/jarvis_lora_adapter",
+  "test_file": "data/training/test.jsonl",
+  "duration_seconds": 873.55,
+  "pretrained_baseline": {
+    "overall": {
+      "total_cases": 60,
+      "format_valid_pct": 11.67,
+      "action_accuracy_pct": 56.67,
+      "task_grounding_pct": 36.67,
+      "mean_composite_score": 43.02
+    },
+    "by_scenario": {
+      "changed_deadline": {
+        "cases": 12,
+        "format_valid_pct": 0.0,
+        "action_accuracy_pct": 50.0,
+        "task_grounding_pct": 25.0,
+        "mean_composite_score": 30.62
+      },
+      "deadline_collision": {
+        "cases": 12,
+        "format_valid_pct": 25.0,
+        "action_accuracy_pct": 75.0,
+        "task_grounding_pct": 66.67,
+        "mean_composite_score": 63.65
+      },
+      "duplicate_deduplication": {
+        "cases": 12,
+        "format_valid_pct": 8.33,
+        "action_accuracy_pct": 58.33,
+        "task_grounding_pct": 50.0,
+        "mean_composite_score": 40.42
+      },
+      "missing_info_recovery": {
+        "cases": 12,
+        "format_valid_pct": 8.33,
+        "action_accuracy_pct": 50.0,
+        "task_grounding_pct": 8.33,
+        "mean_composite_score": 34.58
+      },
+      "standard_prioritization": {
+        "cases": 12,
+        "format_valid_pct": 16.67,
+        "action_accuracy_pct": 50.0,
+        "task_grounding_pct": 33.33,
+        "mean_composite_score": 45.83
+      }
+    }
+  },
+  "student_trained_lora": {
+    "overall": {
+      "total_cases": 60,
+      "format_valid_pct": 100.0,
+      "action_accuracy_pct": 95.0,
+      "task_grounding_pct": 86.67,
+      "mean_composite_score": 95.28
+    },
+    "by_scenario": {
+      "changed_deadline": {
+        "cases": 12,
+        "format_valid_pct": 100.0,
+        "action_accuracy_pct": 100.0,
+        "task_grounding_pct": 100.0,
+        "mean_composite_score": 100.0
+      },
+      "deadline_collision": {
+        "cases": 12,
+        "format_valid_pct": 100.0,
+        "action_accuracy_pct": 100.0,
+        "task_grounding_pct": 100.0,
+        "mean_composite_score": 100.0
+      },
+      "duplicate_deduplication": {
+        "cases": 12,
+        "format_valid_pct": 100.0,
+        "action_accuracy_pct": 75.0,
+        "task_grounding_pct": 58.33,
+        "mean_composite_score": 80.31
+      },
+      "missing_info_recovery": {
+        "cases": 12,
+        "format_valid_pct": 100.0,
+        "action_accuracy_pct": 100.0,
+        "task_grounding_pct": 83.33,
+        "mean_composite_score": 97.08
+      },
+      "standard_prioritization": {
+        "cases": 12,
+        "format_valid_pct": 100.0,
+        "action_accuracy_pct": 100.0,
+        "task_grounding_pct": 91.67,
+        "mean_composite_score": 99.03
+      }
+    }
+  }
+}

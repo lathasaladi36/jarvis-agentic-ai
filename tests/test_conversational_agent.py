@@ -18,6 +18,21 @@ class TestConversationalAgent(unittest.TestCase):
         self.assertEqual(len(res["react_steps"]), 1)
         self.assertEqual(res["react_steps"][0]["action"], "schedule_study_blocks")
 
+    def test_scenario_1_collision_prevention(self):
+        from unittest.mock import patch
+        mock_conflict = [{
+            "id": "conf_123",
+            "title": "🎯 Deep Work: Study Session: Operating Systems [CS303]",
+            "start": "2026-11-13T14:00:00-06:00",
+            "end": "2026-11-13T16:00:00-06:00",
+        }]
+        with patch("jarvis.adapters.gcal_adapter.gcal.is_available", return_value=True):
+            with patch("jarvis.adapters.gcal_adapter.gcal.get_conflicts", return_value=mock_conflict):
+                query = "JARVIS, schedule a 2.0-hour study block for CS303 on my Google Calendar for tomorrow at 2pm."
+                res = self.agent.chat(query)
+                self.assertIn("Scheduling Conflict Detected", res["response"])
+                self.assertIn("no duplicate was added", res["response"])
+
     def test_scenario_2_medical_emergency_hitl(self):
         query = "JARVIS, I woke up with a high fever and migraine. Draft an extension request for tonight's CS304 report."
         res = self.agent.chat(query)

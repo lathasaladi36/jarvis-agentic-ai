@@ -1,4 +1,4 @@
-"""Run the existing JARVIS agent against an offline scripted mock provider."""
+"""Run the JARVIS agent with either the student-trained LoRA model (--provider lora) or the offline scripted mock provider (--provider mock, [SIMULATED])."""
 
 import argparse
 import sys
@@ -15,7 +15,7 @@ from data.generate_synthetic_data import (
 from jarvis.agent.loop import AgentLoop
 from jarvis.data.loader import AcademicContext
 from jarvis.data.schema import Announcement, Assignment, Course, StudentProfile
-from jarvis.llm.client import MockLLMProvider
+from jarvis.llm.client import LocalLoRAProvider, MockLLMProvider
 
 
 def build_demo_context():
@@ -30,9 +30,24 @@ def build_demo_context():
 
 def main():
     parser = argparse.ArgumentParser(description="Run JARVIS offline with synthetic academic data")
-    parser.add_argument("--provider", choices=("mock",), default="mock")
+    parser.add_argument("--provider", choices=("mock", "lora"), default="mock")
+    parser.add_argument("--base-model", default=None, help="Optional HF base model override for --provider lora")
+    parser.add_argument("--adapter-dir", default=None, help="Optional LoRA adapter directory override")
     args = parser.parse_args()
     context = build_demo_context()
+
+    if args.provider == "lora":
+        print("[LIVE LOCAL MODEL] Running JARVIS with student-trained LoRA adapter.")
+        provider = LocalLoRAProvider(
+            base_model=args.base_model,
+            adapter_dir=args.adapter_dir,
+            use_adapter=True,
+        )
+        agent = AgentLoop(context, provider=provider)
+        agent.run()
+        return
+
+    print("[SIMULATED] Running JARVIS with scripted MockLLMProvider (not model evaluation).")
     pending = [a for a in context.pending_assignments if a.submission_status != "submitted"][:5]
     task_lines = "\n".join(
         f"- [ ] {item.title} | {item.course_name} | {item.estimated_hours} hours | due {item.due_date}"
